@@ -1,0 +1,2496 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2D5A27">
+  <meta name="description" content="TerraPulse — thermométrie des andains, alarmes et registres d'hygiénisation">
+  <title>TerraPulse — démonstration</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%2219%22%20fill%3D%22%232D5A27%22/%3E%3Cpath%20d%3D%22M10%2029c0-11%207.5-18%2021-18%200%2012.5-7.5%2020-18.5%2020%22%20fill%3D%22%238CB369%22/%3E%3Cpath%20d%3D%22M10.5%2029c4-5.5%208.5-9%2014-11%22%20stroke%3D%22%23F4F1EA%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M4%2022.5h6.5l2.5-5%204%2010%203-6.5h16%22%20stroke%3D%22%23E07A4A%22%20stroke-width%3D%222.8%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+    <style>
+/* TerraPulse — thème « compost » : vert forêt, terre cuite, ambre, beige argile. */
+
+:root {
+  --forest: #2D5A27;
+  --forest-700: #234620;
+  --forest-300: #8CB369;
+  --forest-100: #E3EFDF;
+  --terra: #C85A32;
+  --terra-100: #F8E4DA;
+  --amber: #D97706;
+  --amber-100: #FCEBD3;
+  --sky: #3B7EA1;
+  --sky-100: #DDEBF3;
+  --red: #B42318;
+  --red-100: #FBE3E0;
+  --grey-temp: #A8A293;
+
+  --bg: #F4F1EA;
+  --surface: #FFFFFF;
+  --surface-2: #FAF8F3;
+  --border: #E4DED2;
+  --border-strong: #D3CBBB;
+  --text: #1F261D;
+  --muted: #6E6A60;
+  --ring: rgba(45, 90, 39, .35);
+  --shadow: 0 1px 2px rgba(48, 40, 20, .05), 0 6px 18px rgba(48, 40, 20, .06);
+  --shadow-lg: 0 20px 50px rgba(30, 25, 10, .18);
+
+  --radius: 14px;
+  --radius-sm: 9px;
+  --sidebar: 236px;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --forest-100: #2A3A26;
+  --terra-100: #43281D;
+  --amber-100: #45321A;
+  --sky-100: #20343F;
+  --red-100: #4A211D;
+  --bg: #1C221A;
+  --surface: #242B21;
+  --surface-2: #2A3227;
+  --border: #364030;
+  --border-strong: #46523E;
+  --text: #ECEADF;
+  --muted: #A6A391;
+  --forest-300: #9CC47A;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 6px 18px rgba(0, 0, 0, .25);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+a { color: var(--forest); text-decoration: none; }
+[data-theme="dark"] a { color: var(--forest-300); }
+a:hover { text-decoration: underline; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.2; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: 28px; letter-spacing: -.01em; }
+h2 { font-size: 17px; font-weight: 650; }
+h3 { font-size: 15px; font-weight: 650; }
+p { margin: 0; }
+small, .muted { color: var(--muted); }
+code, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9em; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+
+.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ic.sm { width: 16px; height: 16px; }
+.ic.lg { width: 26px; height: 26px; }
+
+/* ───────── Démarrage ───────── */
+.boot { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 16px; color: var(--muted); }
+.boot-mark { width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(var(--forest), var(--terra), var(--amber), var(--forest)); animation: spin 1.2s linear infinite; mask: radial-gradient(circle, transparent 52%, #000 54%); -webkit-mask: radial-gradient(circle, transparent 52%, #000 54%); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.noscript { padding: 2rem; text-align: center; }
+
+/* ───────── Structure ───────── */
+.shell { display: grid; grid-template-columns: var(--sidebar) 1fr; min-height: 100vh; background: linear-gradient(90deg, var(--forest) var(--sidebar), transparent var(--sidebar)); }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 6px;
+  padding: 20px 14px; background: var(--forest); color: #EAF2E4;
+}
+.brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; color: #fff; }
+.brand svg { width: 34px; height: 34px; }
+.brand b { font-family: var(--font-display); font-size: 21px; font-weight: 600; letter-spacing: -.01em; }
+.brand small { display: block; color: #B9CFAE; font-size: 11.5px; margin-top: -2px; }
+.nav a {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px;
+  color: #D6E5CD; font-weight: 520; text-decoration: none; position: relative;
+}
+.nav a:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+.nav a.active { background: rgba(255, 255, 255, .13); color: #fff; }
+.nav a.active::before { content: ""; position: absolute; left: -14px; top: 9px; bottom: 9px; width: 4px; border-radius: 0 4px 4px 0; background: var(--terra); }
+.nav .count { margin-left: auto; background: var(--terra); color: #fff; font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 1px 8px; }
+.sidebar-foot { margin-top: auto; padding: 12px 8px 0; border-top: 1px solid rgba(255, 255, 255, .12); font-size: 13px; color: #B9CFAE; display: grid; gap: 8px; }
+.sidebar-foot .who { display: flex; align-items: center; gap: 10px; color: #fff; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--terra); color: #fff; font-weight: 700; font-size: 13px; flex: none; }
+.sidebar-foot .row { display: flex; gap: 6px; }
+.sidebar-foot button { flex: 1; }
+
+.main { min-width: 0; padding: 26px 32px 60px; }
+.topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+.topbar .crumbs { font-size: 13px; color: var(--muted); margin-bottom: 4px; display: flex; gap: 6px; align-items: center; }
+.topbar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.mobile-bar, .tabbar { display: none; }
+
+/* ───────── Composants ───────── */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 0; flex-wrap: wrap; }
+.card-b { padding: 16px 18px 18px; }
+.card-h .sub { font-size: 13px; color: var(--muted); }
+.grid { display: grid; gap: 18px; }
+.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dash { grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); align-items: start; }
+.stack { display: grid; gap: 18px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.row.wrap { flex-wrap: wrap; }
+.spacer { flex: 1; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 14px;
+  border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+  font: inherit; font-weight: 580; font-size: 14px; cursor: pointer; white-space: nowrap; text-decoration: none !important;
+  transition: background .15s, border-color .15s, transform .05s;
+}
+.btn:hover { background: var(--surface-2); border-color: var(--muted); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn.primary { background: var(--forest); border-color: var(--forest); color: #fff; }
+.btn.primary:hover { background: var(--forest-700); }
+.btn.terra { background: var(--terra); border-color: var(--terra); color: #fff; }
+.btn.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 40%, var(--border)); }
+.btn.ghost { border-color: transparent; background: transparent; }
+.btn.ghost:hover { background: var(--surface-2); }
+.btn.sm { height: 32px; padding: 0 10px; font-size: 13px; border-radius: 8px; }
+.btn.xl { height: 54px; font-size: 16px; padding: 0 20px; border-radius: 14px; }
+.btn.icon { width: 38px; padding: 0; }
+.sidebar .btn { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .14); color: #EAF2E4; height: 34px; font-size: 13px; }
+.sidebar .btn:hover { background: rgba(255, 255, 255, .16); }
+
+.badge { font-family: var(--font); display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 620; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
+.badge.green { background: var(--forest-100); color: var(--forest); border-color: transparent; }
+[data-theme="dark"] .badge.green { color: var(--forest-300); }
+.badge.red { background: var(--red-100); color: var(--red); border-color: transparent; }
+[data-theme="dark"] .badge.red { color: #F3A79E; }
+.badge.amber { background: var(--amber-100); color: #9A5404; border-color: transparent; }
+[data-theme="dark"] .badge.amber { color: #F5B562; }
+.badge.blue { background: var(--sky-100); color: var(--sky); border-color: transparent; }
+.badge.terra { background: var(--terra-100); color: var(--terra); border-color: transparent; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; flex: none; }
+.dot.pulse { box-shadow: 0 0 0 0 currentColor; animation: pulse 1.8s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent); } 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+/* KPI */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.kpi { padding: 16px 18px; display: flex; gap: 14px; align-items: center; }
+.kpi .kpi-ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.kpi .kpi-ic.green { background: var(--forest-100); color: var(--forest); }
+.kpi .kpi-ic.terra { background: var(--terra-100); color: var(--terra); }
+.kpi .kpi-ic.amber { background: var(--amber-100); color: var(--amber); }
+.kpi .kpi-ic.sky { background: var(--sky-100); color: var(--sky); }
+[data-theme="dark"] .kpi .kpi-ic.green { color: var(--forest-300); }
+.kpi b { display: block; font-size: 26px; font-weight: 720; line-height: 1.1; letter-spacing: -.02em; }
+.kpi span { font-size: 13px; color: var(--muted); }
+
+/* Carte du site */
+.map-wrap { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--surface-2); touch-action: none; }
+.map-wrap svg { display: block; width: 100%; height: auto; }
+.map-ground { fill: #EFEADF; }
+[data-theme="dark"] .map-ground { fill: #262E23; }
+.map-grid { stroke: rgba(110, 100, 80, .14); stroke-width: .25; }
+.map-heap { cursor: pointer; transition: filter .15s; }
+.map-heap:hover { filter: brightness(1.06) drop-shadow(0 1px 2px rgba(0, 0, 0, .25)); }
+.map-heap text { pointer-events: none; font-family: var(--font); font-weight: 700; }
+.map-wrap.editing .map-heap { cursor: grab; }
+.map-wrap.editing .map-heap.dragging { cursor: grabbing; opacity: .85; }
+.map-edit-hint { position: absolute; left: 12px; top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-size: 12.5px; box-shadow: var(--shadow); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); }
+.legend i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; margin-right: 6px; vertical-align: -2px; }
+
+/* Cartes d'andains */
+.heap-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.heap-card { padding: 14px 16px; display: grid; gap: 10px; cursor: pointer; text-decoration: none !important; color: inherit !important; transition: transform .12s, box-shadow .12s; position: relative; overflow: hidden; }
+.heap-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.heap-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--state, var(--grey-temp)); }
+.heap-card .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.heap-card .code { font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+.heap-card .name { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+.heap-card .temp { font-size: 28px; font-weight: 750; letter-spacing: -.02em; color: var(--state, var(--text)); }
+.heap-card .temp small { font-size: 13px; font-weight: 600; }
+.heap-card .meta { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); gap: 8px; }
+.spark { width: 100%; height: 36px; display: block; }
+.progress { height: 7px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+.progress > i { display: block; height: 100%; background: linear-gradient(90deg, var(--amber), var(--terra)); border-radius: 999px; }
+.progress.done > i { background: var(--forest); }
+
+/* Tableaux */
+.table-wrap { overflow-x: auto; }
+table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
+.t th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 650; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.t td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.t tr:last-child td { border-bottom: none; }
+.t tbody tr:hover { background: var(--surface-2); }
+.t .num { text-align: right; white-space: nowrap; }
+.t tr.clickable { cursor: pointer; }
+.cell-title { font-weight: 650; }
+.cell-sub { font-size: 12.5px; color: var(--muted); }
+
+/* Alarmes */
+.alert-item { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.alert-item:last-child { border-bottom: none; }
+.alert-sev { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+.alert-sev.critical { background: var(--red-100); color: var(--red); }
+.alert-sev.warning { background: var(--amber-100); color: var(--amber); }
+.alert-sev.info { background: var(--sky-100); color: var(--sky); }
+.alert-item .msg { font-weight: 560; font-size: 14px; }
+.alert-item .when { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.alert-item.resolved .msg { color: var(--muted); }
+
+.timeline { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid var(--border); display: grid; gap: 14px; }
+.timeline li { position: relative; }
+.timeline li::before { content: ""; position: absolute; left: -25px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 3px solid var(--forest); }
+.timeline li.warn::before { border-color: var(--amber); }
+.timeline li.bad::before { border-color: var(--red); }
+.timeline li.info::before { border-color: var(--sky); }
+.timeline .t-h { font-weight: 620; font-size: 14px; }
+.timeline .t-s { font-size: 12.5px; color: var(--muted); }
+
+/* Graphique */
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart .axis text { font-size: 11px; fill: var(--muted); font-family: var(--font); }
+.chart .gridline { stroke: var(--border); stroke-width: 1; }
+.chart .thr { font-size: 11px; font-weight: 700; font-family: var(--font); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.chart .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-lg); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; min-width: 150px; transform: translate(-50%, -100%); white-space: nowrap; z-index: 2; }
+.chart .tip b { display: block; margin-bottom: 4px; }
+.chart .tip .l { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+.chart .tip .l i { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); padding: 5px 11px; border-radius: 7px; cursor: pointer; }
+.seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+
+/* Fiche andain */
+.hero { display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center; padding: 18px 20px; }
+.hero .big-temp { font-size: 46px; font-weight: 760; letter-spacing: -.03em; line-height: 1; color: var(--state, var(--text)); }
+.hero .big-temp small { font-size: 16px; font-weight: 600; color: var(--muted); }
+.stat-row { display: flex; gap: 22px; flex-wrap: wrap; }
+.stat-row div span { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.stat-row div b { font-size: 16px; }
+.scheme { display: grid; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.scheme:last-child { border-bottom: 0; }
+.verdict { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 12px; }
+.verdict.ok { background: var(--forest-100); color: var(--forest); }
+[data-theme="dark"] .verdict.ok { color: var(--forest-300); }
+.verdict.pending { background: var(--amber-100); color: #8A4B04; }
+[data-theme="dark"] .verdict.pending { color: #F5B562; }
+.verdict b { font-size: 16px; display: block; }
+.verdict small { color: inherit; opacity: .85; }
+.probe-chip { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.probe-chip .vals { margin-left: auto; text-align: right; font-size: 13px; white-space: nowrap; }
+
+/* Scanner (mobile d'abord) */
+.scan-box { max-width: 560px; margin: 0 auto; display: grid; gap: 16px; }
+.scan-video { position: relative; aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: #111; }
+.scan-video video { width: 100%; height: 100%; object-fit: cover; }
+.scan-video .frame { position: absolute; inset: 18%; border: 3px solid rgba(255, 255, 255, .85); border-radius: 18px; box-shadow: 0 0 0 999px rgba(0, 0, 0, .35); }
+.heap-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.heap-pick button { display: grid; gap: 2px; text-align: left; padding: 14px; border-radius: 14px; border: 2px solid var(--border); background: var(--surface); font: inherit; cursor: pointer; color: var(--text); }
+.heap-pick button b { font-family: var(--font-display); font-size: 20px; }
+.heap-pick button:hover, .heap-pick button.on { border-color: var(--forest); background: var(--forest-100); }
+.heap-pick button.current { border-style: dashed; opacity: .6; cursor: default; }
+
+/* Formulaires */
+.form { display: grid; gap: 14px; }
+.field { display: grid; gap: 6px; align-content: start; }
+.field label, .lbl { font-size: 13px; font-weight: 620; }
+.field .hint { font-size: 12.5px; color: var(--muted); }
+input, select, textarea {
+  font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: 10px; padding: 9px 12px; min-height: 40px; width: 100%;
+}
+textarea { min-height: 90px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--forest); box-shadow: 0 0 0 3px var(--ring); }
+input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; accent-color: var(--forest); }
+.check { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.form-grid .full { grid-column: 1 / -1; }
+
+/* Onglets */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; }
+.tabs a { padding: 10px 14px; font-weight: 600; font-size: 14px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; text-decoration: none; }
+.tabs a.on { color: var(--text); border-color: var(--terra); }
+
+/* Fenêtre modale */
+.modal { border: 0; padding: 0; border-radius: 18px; width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40px); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); }
+.modal::backdrop { background: rgba(20, 25, 15, .45); backdrop-filter: blur(2px); }
+.modal-h { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 8px; }
+.modal-b { padding: 8px 20px 18px; overflow: auto; max-height: calc(100vh - 170px); }
+.modal-f { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border); background: var(--surface-2); border-radius: 0 0 18px 18px; }
+
+/* Notifications éphémères */
+.toasts { position: fixed; right: 18px; bottom: 18px; display: grid; gap: 8px; z-index: 100; }
+.toast { background: var(--text); color: var(--bg); padding: 11px 16px; border-radius: 12px; box-shadow: var(--shadow-lg); font-size: 14px; max-width: 380px; animation: up .2s ease-out; display: flex; gap: 10px; align-items: center; }
+.toast.error { background: var(--red); color: #fff; }
+.toast.ok { background: var(--forest); color: #fff; }
+@keyframes up { from { transform: translateY(8px); opacity: 0; } }
+
+/* États vides & connexion */
+.empty { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 34px 16px; color: var(--muted); }
+.empty svg.illu { width: 160px; height: auto; }
+.login { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
+.login-art { background: radial-gradient(120% 90% at 20% 10%, #3B6E33 0%, var(--forest) 45%, #1F3D1B 100%); color: #EAF2E4; display: grid; align-content: space-between; padding: 40px; position: relative; overflow: hidden; }
+.login-art h1 { color: #fff; font-size: 42px; max-width: 17ch; }
+.login-art p { max-width: 42ch; color: #C9DCBF; margin-top: 12px; font-size: 16px; }
+.login-art svg.illu { width: 100%; max-width: 560px; height: auto; justify-self: center; }
+.login-form { display: grid; place-items: center; padding: 32px; }
+.login-form .card { width: min(400px, 100%); padding: 28px; }
+.feature-list { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: #C9DCBF; }
+.feature-list span { display: inline-flex; gap: 8px; align-items: center; }
+
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; font-size: 14px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; font-weight: 560; overflow-wrap: anywhere; }
+.copy-field { display: flex; gap: 8px; }
+.copy-field input { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+pre.code { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; overflow-x: auto; font-size: 12.5px; margin: 0; }
+
+.qr-label { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center; border: 1px dashed var(--border-strong); border-radius: 12px; padding: 12px; background: #fff; color: #1C221A; }
+.qr-label img { width: 120px; height: 120px; }
+
+/* ───────── Responsive ───────── */
+@media (max-width: 1180px) {
+  .dash { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; background: none; }
+  .probe-chip { flex-wrap: wrap; }
+  .sidebar { display: none; }
+  .main { padding: 14px 14px 92px; }
+  .mobile-bar { display: flex; position: sticky; top: 0; z-index: 20; align-items: center; gap: 10px; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); background: var(--forest); color: #fff; }
+  .mobile-bar b { font-family: var(--font-display); font-size: 19px; }
+  .mobile-bar .btn { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .18); color: #fff; }
+  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--surface); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+  .tabbar a { display: grid; justify-items: center; gap: 2px; padding: 8px 0 7px; font-size: 11px; color: var(--muted); font-weight: 600; text-decoration: none; position: relative; }
+  .tabbar a.active { color: var(--forest); }
+  [data-theme="dark"] .tabbar a.active { color: var(--forest-300); }
+  .tabbar a.scan .ic { background: var(--terra); color: #fff; border-radius: 14px; width: 44px; height: 44px; padding: 10px; margin-top: -22px; box-shadow: 0 6px 16px rgba(200, 90, 50, .4); }
+  .tabbar .count { position: absolute; top: 4px; left: calc(50% + 6px); background: var(--terra); color: #fff; font-size: 10px; border-radius: 999px; padding: 0 5px; }
+  h1 { font-size: 23px; }
+  .cols-2, .cols-3, .form-grid { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: 1fr; gap: 12px; }
+  .login { grid-template-columns: 1fr; }
+  .login-art { padding: 26px 22px; gap: 18px; }
+  .login-art h1 { font-size: 28px; }
+  .topbar { margin-bottom: 14px; }
+  .t .hide-sm, .hide-sm { display: none !important; }
+}
+@media (max-width: 520px) {
+  .kpis { gap: 10px; }
+  .kpi { padding: 12px; gap: 10px; }
+  .kpi .kpi-ic { width: 36px; height: 36px; }
+  .kpi b { font-size: 21px; }
+}
+.map-alarm { animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink { 50% { stroke-opacity: .15; } }
+
+@media print {
+  body[data-print="label"] * { visibility: hidden; }
+  body[data-print="label"] .qr-label, body[data-print="label"] .qr-label * { visibility: visible; }
+  body[data-print="label"] .qr-label { position: fixed; left: 10mm; top: 10mm; width: 95mm; border: 1px solid #999; }
+  .sidebar, .mobile-bar, .tabbar, .topbar .actions, .toasts { display: none !important; }
+  .shell { display: block; }
+  body { background: #fff; }
+  .card { box-shadow: none; }
+}
+
+/* Signature discrète */
+.signature { font-size: 10.5px; letter-spacing: .02em; opacity: .55; text-align: center; margin: 0; }
+.sidebar-foot .signature { text-align: left; color: #B9CFAE; order: 2; padding-top: 2px; }
+.login-form .signature { color: var(--muted, #6b7566); }
+
+</style>
+</head>
+<body>
+  <div id="app" aria-live="polite">
+    <div class="boot">
+      <div class="boot-mark"></div>
+      <p>Chargement de TerraPulse…</p>
+    </div>
+  </div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <dialog id="modal" class="modal"></dialog>
+  <noscript><p class="noscript">TerraPulse nécessite JavaScript.</p></noscript>
+  <script>
+/* API simulée en mémoire : démonstration autonome de l'interface (et tests visuels).
+   Reproduit le contrat de l'API REST /api/v1 du serveur Rust. Non embarquée dans le binaire. */
+'use strict';
+(() => {
+  const NOW = Math.floor(Date.now() / 1000);
+  const now = () => Math.floor(Date.now() / 1000);
+  let seq = 1000;
+  const id = () => ++seq;
+  let rnd = 42;
+  const noise = () => { rnd = (rnd * 1103515245 + 12345) % 2147483648; return rnd / 2147483648 - 0.5; };
+
+  const db = {
+    loggedIn: !/[?&]login/.test(location.search),
+    site: { name: 'Plateforme de compostage — démonstration', width_m: 160, height_m: 90, timezone: 'Europe/Paris', public_url: 'https://compost.exemple.fr', version: '1.0.0' },
+    users: [
+      { id: 1, username: 'admin', display_name: 'Julie Martin', role: 'admin', email: 'julie@exemple.fr', phone: '+33612345678', active: true, created_at: NOW - 90 * 86400 },
+      { id: 2, username: 'terrain', display_name: 'Karim Benali', role: 'operator', email: null, phone: '+33698765432', active: true, created_at: NOW - 60 * 86400 },
+      { id: 3, username: 'dreal', display_name: 'Inspection (lecture)', role: 'viewer', email: null, phone: null, active: true, created_at: NOW - 20 * 86400 },
+    ],
+    rules: [
+      { id: 1, name: "Surchauffe — risque d'auto-combustion", kind: 'core_above', threshold: 70, delay_minutes: 0, hysteresis: 2, severity: 'critical', phases: '', enabled: true },
+      { id: 2, name: 'Chute de température en phase thermophile', kind: 'core_below', threshold: 45, delay_minutes: 60, hysteresis: 2, severity: 'warning', phases: 'thermophile', enabled: true },
+      { id: 3, name: 'Absence de transmission', kind: 'no_data', threshold: 180, delay_minutes: 0, hysteresis: 0, severity: 'warning', phases: '', enabled: true },
+      { id: 4, name: 'Batterie faible', kind: 'battery_low', threshold: 15, delay_minutes: 0, hysteresis: 5, severity: 'info', phases: '', enabled: true },
+    ],
+    schemes: [
+      { id: 1, name: 'Plateau 55 °C pendant 72 h consécutives', min_temp: 55, duration_hours: 72, max_gap_minutes: 180, enabled: true },
+      { id: 2, name: 'Plateau 70 °C pendant 1 h', min_temp: 70, duration_hours: 1, max_gap_minutes: 90, enabled: true },
+    ],
+    channels: [
+      { id: 1, kind: 'whatsapp', name: 'Astreinte WhatsApp', config: { provider: 'twilio', account_sid: 'AC8f…', auth_token: '••••••••', from: '+14155238886', to: ['+33612345678', '+33698765432'] }, min_severity: 'critical', notify_resolved: true, enabled: true, created_at: NOW - 30 * 86400 },
+      { id: 2, kind: 'signal', name: 'Groupe Signal exploitation', config: { api_url: 'http://signal-cli:8080', number: '+33600000000', recipients: ['group.Q29tcG9zdA=='] }, min_severity: 'warning', notify_resolved: false, enabled: true, created_at: NOW - 30 * 86400 },
+      { id: 3, kind: 'email', name: 'Responsable QSE', config: { host: 'smtp.exemple.fr', security: 'starttls', username: 'alertes', password: '••••••••', from: 'TerraPulse <alertes@exemple.fr>', to: ['qse@exemple.fr'] }, min_severity: 'warning', notify_resolved: false, enabled: true, created_at: NOW - 30 * 86400 },
+    ],
+    heaps: [], probes: [], assignments: [], measurements: [], events: [], alerts: [], alertEvents: [], audit: [],
+    token: '9f2c4e7a1b3d5f8e0a2c4e6b8d0f1a3c5e7b9d1f3a5c7e9b1d3f5a7c9e1b3d5f',
+  };
+
+  const HEAPS = [
+    ['A-01', 'Andain déchets verts n°1', 'Déchets verts broyés', 'thermophile', 16, 66, 0.55, [8, 8, 46, 6], 410],
+    ['A-02', 'Andain biodéchets', 'Biodéchets + structurant ligneux', 'thermophile', 9, 71.5, 0.05, [8, 20, 46, 6], 380],
+    ['A-03', 'Andain déchets verts n°2', 'Déchets verts + tontes', 'thermophile', 3, 63, 0, [8, 32, 46, 6], 450],
+    ['A-04', 'Andain fumier', 'Fumier équin + déchets verts', 'thermophile', 21, 62, 1, [8, 44, 46, 6], 300],
+    ['B-01', 'Maturation lot 2026-09', 'Déchets verts', 'maturation', 48, 38, 0.1, [70, 8, 38, 8], 520],
+    ['B-02', 'Maturation lot 2026-08', 'Déchets verts + biodéchets', 'maturation', 62, 31, 0.1, [70, 22, 38, 8], 480],
+    ['C-01', 'Andain en constitution', 'Déchets verts', 'constitution', 0.3, 25, 0, [70, 40, 30, 6], 120],
+  ];
+  const PROBES = [
+    ['70B3D57ED0001001', 'SND-01', 'lorawan', 0, 0], ['70B3D57ED0001002', 'SND-02', 'lorawan', 1, 0], ['70B3D57ED0001003', 'SND-03', 'lorawan', 2, 0],
+    ['70B3D57ED0001004', 'SND-04', 'lorawan', 3, 0], ['2BEEF01', 'SND-05', 'sigfox', 4, 0], ['70B3D57ED0001006', 'SND-06', 'lorawan', 5, 5.2],
+    ['70B3D57ED0001007', 'SND-07', 'lorawan', null, 0],
+  ];
+  const t0 = NOW - (NOW % 1800);
+  const turnA01 = t0 - 7 * 86400;
+  HEAPS.forEach(([code, name, feed, phase, age, peak, dec, pos, vol], i) => {
+    const formed = t0 - Math.round(age * 86400);
+    db.heaps.push({ id: i + 1, code, name, feedstock: feed, phase, hygiene_scheme_id: null, formed_at: formed, closed_at: null, volume_m3: vol,
+      pos_x: pos[0], pos_y: pos[1], size_x: pos[2], size_y: pos[3], notes: '', created_at: formed, _peak: peak, _dec: dec, _age: age });
+    db.events.push({ id: id(), heap_id: i + 1, at: formed, kind: 'constitution', note: `Montage de l'andain — ${vol} m³`, user_id: 1, user_name: 'Julie Martin' });
+  });
+  db.events.push({ id: id(), heap_id: 1, at: turnA01, kind: 'retournement', note: 'Retournement au retourneur, arrosage léger', user_id: 2, user_name: 'Karim Benali' });
+  const core = (h, ageH, amb, turnedAgo) => {
+    let t = amb + (h._peak - amb) * (1 - Math.exp(-ageH / 20));
+    if (h.phase === 'maturation') t = h._peak - h._dec * (ageH / 24 - h._age + 14);
+    else if (ageH > 72) t -= (h._dec * (ageH - 72)) / 24;
+    if (turnedAgo != null && turnedAgo >= 0 && turnedAgo < 18) t -= 11 * (1 - turnedAgo / 18);
+    return t;
+  };
+  PROBES.forEach(([hw, label, proto, hi, silent], i) => {
+    const p = { id: i + 1, hw_id: hw, label, protocol: proto, model: proto === 'sigfox' ? 'Sonde inox 1,2 m Sigfox' : 'Sonde inox 1,5 m bi-température', dual_sensor: true, probe_length_cm: 150,
+      modbus_config: null, battery: 96 - (hi ?? 2) * 9, rssi: -97, last_seen_at: null, last_core_temp: null, last_ambient_temp: null, active: true, notes: '', created_at: NOW - 100 * 86400 };
+    db.probes.push(p);
+    if (hi == null) return;
+    const h = db.heaps[hi];
+    const assigned = Math.max(h.formed_at, t0 - 15 * 86400) + 1800;
+    db.assignments.push({ id: id(), probe_id: p.id, heap_id: h.id, assigned_at: assigned, unassigned_at: null, assigned_by: 1, reason: 'Mise en place' });
+    const end = t0 - Math.round(silent * 3600);
+    for (let t = Math.max(assigned, t0 - 14 * 86400); t <= end; t += 1800) {
+      const hour = ((t + 3600) % 86400) / 3600;
+      const amb = 8 + 5 * Math.sin(((hour - 9) / 24) * 2 * Math.PI) + noise() * 0.8;
+      const c = core(h, (t - h.formed_at) / 3600, amb, hi === 0 ? (t - turnA01) / 3600 : null) + noise() * 1.2;
+      db.measurements.push({ probe_id: p.id, heap_id: h.id, t, core: Math.round(c * 10) / 10, amb: Math.round(amb * 10) / 10 });
+      p.last_seen_at = t; p.last_core_temp = Math.round(c * 10) / 10; p.last_ambient_temp = Math.round(amb * 10) / 10;
+    }
+  });
+  // Historique : SND-03 était sur A-01 avant le retournement.
+  db.assignments.push({ id: id(), probe_id: 7, heap_id: 1, assigned_at: t0 - 15 * 86400, unassigned_at: turnA01, assigned_by: 2, reason: 'Mise en place · déplacée vers A-01 (retournement)' });
+
+  const addAlert = (rule, heap, probe, msg, val, at, ack) => {
+    const a = { id: id(), rule_id: rule, kind: db.rules[rule - 1].kind, severity: db.rules[rule - 1].severity, heap_id: heap, probe_id: probe, message: msg, value: val,
+      triggered_at: at, resolved_at: null, acknowledged_at: ack ? at + 3600 : null, acknowledged_by: ack ? 2 : null, ack_comment: ack ? 'Retournement programmé demain matin' : null, last_notified_at: at, notify_count: 1 };
+    db.alerts.push(a);
+    db.alertEvents.push({ id: id(), alert_id: a.id, at, action: 'triggered', user_id: null, channel_id: null, detail: msg });
+    db.alertEvents.push({ id: id(), alert_id: a.id, at: at + 4, action: 'notified', user_id: null, channel_id: rule === 1 ? 1 : 2, detail: rule === 1 ? 'Astreinte WhatsApp : 2 destinataire(s) WhatsApp' : 'Groupe Signal exploitation : 1 destinataire(s) Signal' });
+    if (ack) db.alertEvents.push({ id: id(), alert_id: a.id, at: at + 3600, action: 'acknowledged', user_id: 2, channel_id: null, detail: a.ack_comment });
+    return a;
+  };
+  addAlert(1, 2, 2, 'Surchauffe andain A-02 : 71,8 °C au cœur (seuil 70,0 °C) — sonde SND-02', 71.8, NOW - 2 * 3600, false);
+  addAlert(2, 4, 4, 'Chute de température andain A-04 : 43,9 °C au cœur (seuil 45,0 °C, phase thermophile) — sonde SND-04', 43.9, NOW - 9 * 3600, true);
+  addAlert(3, 6, 6, 'Absence de transmission : sonde SND-06 (andain B-02) muette depuis 3 h 10', 190, NOW - 2 * 3600, false);
+  const old = addAlert(1, 1, 1, 'Surchauffe andain A-01 : 70,6 °C au cœur (seuil 70,0 °C) — sonde SND-01', 70.6, NOW - 12 * 86400, true);
+  old.resolved_at = old.triggered_at + 5 * 3600;
+  db.alertEvents.push({ id: id(), alert_id: old.id, at: old.resolved_at, action: 'resolved', detail: 'Valeur revenue à 67,8 °C' });
+  db.audit.push(
+    { id: id(), at: NOW - 3600, user_id: 2, action: 'probe.assign', entity: 'probe', entity_id: 3, detail: 'Sonde SND-03 déplacée vers A-03 (Retournement)', user_name: 'Karim Benali' },
+    { id: id(), at: NOW - 7200, user_id: 1, action: 'rule.update', entity: 'alert_rule', entity_id: 1, detail: 'Surchauffe : seuil 70, délai 0 min, critical, active', user_name: 'Julie Martin' },
+    { id: id(), at: NOW - 86400, user_id: 1, action: 'export.registre', entity: 'heap', entity_id: 1, detail: 'Registre PDF andain A-01', user_name: 'Julie Martin' },
+  );
+
+  // ───────── Aides ─────────
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const strip = (h) => { const { _peak, _dec, _age, ...rest } = h; return rest; };
+  const err = (msg) => { throw new Error(msg); };
+  const user = () => db.users[0];
+  const openAssign = (pid) => db.assignments.find((a) => a.probe_id === pid && a.unassigned_at == null);
+  const probeView = (p) => {
+    const a = openAssign(p.id);
+    const h = a && db.heaps.find((x) => x.id === a.heap_id);
+    return { ...p, heap_id: a ? a.heap_id : null, heap_code: h ? h.code : null, assigned_at: a ? a.assigned_at : null };
+  };
+  const alertView = (a) => {
+    const h = db.heaps.find((x) => x.id === a.heap_id), p = db.probes.find((x) => x.id === a.probe_id), u = db.users.find((x) => x.id === a.acknowledged_by);
+    return { ...a, heap_code: h ? h.code : null, probe_label: p ? p.label || p.hw_id : null, ack_by_name: u ? u.display_name : null };
+  };
+  const evaluate = (series, s) => {
+    const pts = series.filter((p) => p[1] != null).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const plateaus = []; let cur = null, prev = null;
+    for (const [t, v] of pts) {
+      const gapOk = prev == null || t - prev <= s.max_gap_minutes * 60;
+      if (v >= s.min_temp) {
+        if (cur && gapOk) { cur.end = t; cur.min = Math.min(cur.min, v); cur.max = Math.max(cur.max, v); }
+        else { if (cur) plateaus.push(cur); cur = { start: t, end: t, min: v, max: v }; }
+      } else if (cur) { plateaus.push(cur); cur = null; }
+      prev = t;
+    }
+    const running = cur; if (cur) plateaus.push(cur);
+    const req = s.duration_hours * 3600;
+    const q = plateaus.find((p) => p.end - p.start >= req);
+    const best = plateaus.reduce((b, p) => (!b || p.end - p.start > b.end - b.start ? p : b), null);
+    return {
+      scheme_id: s.id, name: s.name, min_temp: s.min_temp, duration_hours: s.duration_hours, required: false, validated: !!q, validated_at: q ? q.start + req : null,
+      progress: best ? Math.min(1, (best.end - best.start) / req) : 0, best_start: best?.start ?? null, best_end: best?.end ?? null,
+      best_duration_s: best ? best.end - best.start : 0, best_min: best?.min ?? null, best_max: best?.max ?? null,
+      current_duration_s: running ? running.end - running.start : null, plateau_count: plateaus.length,
+    };
+  };
+  const hygiene = (h) => {
+    const series = db.measurements.filter((m) => m.heap_id === h.id).map((m) => [m.t, m.core]);
+    const schemes = db.schemes.filter((s) => s.enabled).map((s) => ({ ...evaluate(series, s), required: h.hygiene_scheme_id === s.id }));
+    const rel = h.hygiene_scheme_id ? schemes.filter((s) => s.required) : schemes;
+    const va = rel.filter((s) => s.validated_at).map((s) => s.validated_at);
+    return { heap_id: h.id, validated: va.length > 0, validated_at: va.length ? Math.min(...va) : null, samples: series.length, schemes };
+  };
+  const seriesFor = (filter, from, to, maxPoints) => {
+    const bucket = Math.max(60, Math.floor((to - from) / Math.min(Math.max(maxPoints || 1200, 50), 5000)));
+    const groups = new Map();
+    for (const m of db.measurements) {
+      if (!filter(m) || m.t < from || m.t > to) continue;
+      const key = `${m.probe_id}:${Math.floor(m.t / bucket)}`;
+      const g = groups.get(key) || { probe_id: m.probe_id, t: Math.floor(m.t / bucket) * bucket, c: [], a: [] };
+      g.c.push(m.core); g.a.push(m.amb); groups.set(key, g);
+    }
+    const avg = (xs) => (xs.length ? Math.round((xs.reduce((x, y) => x + y, 0) / xs.length) * 100) / 100 : null);
+    const byProbe = new Map();
+    [...groups.values()].sort((a, b) => a.probe_id - b.probe_id || a.t - b.t).forEach((g) => {
+      if (!byProbe.has(g.probe_id)) byProbe.set(g.probe_id, []);
+      byProbe.get(g.probe_id).push([g.t, avg(g.c), avg(g.a)]);
+    });
+    return { from, to, bucket_s: bucket, series: [...byProbe.entries()].map(([pid, points]) => { const p = db.probes.find((x) => x.id === pid); return { probe_id: pid, label: p.label || p.hw_id, points }; }) };
+  };
+  const audit = (action, entity, entity_id, detail) => db.audit.unshift({ id: id(), at: now(), user_id: 1, action, entity, entity_id, detail, user_name: user().display_name });
+
+  // ───────── Routes ─────────
+  const routes = [
+    ['GET', /^\/auth\/me$/, () => (db.loggedIn ? { user: user() } : err('Authentification requise'))],
+    ['POST', /^\/auth\/login$/, () => { db.loggedIn = true; return { user: user(), token: 'demo' }; }],
+    ['POST', /^\/auth\/logout$/, () => { db.loggedIn = false; return { ok: true }; }],
+    ['PUT', /^\/auth\/password$/, () => ({ ok: true })],
+    ['GET', /^\/site$/, () => db.site],
+    ['PUT', /^\/site$/, (m, b) => { Object.assign(db.site, b); return { ok: true }; }],
+    ['GET', /^\/dashboard$/, () => {
+      const t = now();
+      const heaps = db.heaps.filter((h) => h.phase !== 'termine').map((h) => {
+        const probes = db.probes.map(probeView).filter((p) => p.heap_id === h.id).map((p) => ({ id: p.id, label: p.label || p.hw_id, hw_id: p.hw_id, core: p.last_core_temp, ambient: p.last_ambient_temp, last_seen_at: p.last_seen_at, battery: p.battery, online: !!p.last_seen_at && t - p.last_seen_at <= 10800 }));
+        const on = probes.filter((p) => p.online);
+        const hy = hygiene(h);
+        const best = [...hy.schemes].sort((a, b) => b.progress - a.progress)[0];
+        const al = db.alerts.filter((a) => a.heap_id === h.id && !a.resolved_at);
+        const spark = [];
+        const ms = db.measurements.filter((x) => x.heap_id === h.id && x.t >= t - 48 * 3600);
+        const byH = new Map(); ms.forEach((x) => { const k = Math.floor(x.t / 3600) * 3600; byH.set(k, [...(byH.get(k) || []), x.core]); });
+        [...byH.entries()].sort((a, b) => a[0] - b[0]).forEach(([k, v]) => spark.push([k, Math.round((v.reduce((x, y) => x + y, 0) / v.length) * 10) / 10]));
+        return { ...strip(h), probes, core_max: on.length ? Math.max(...on.map((p) => p.core)) : null, ambient: on.length ? Math.max(...on.map((p) => p.ambient)) : null,
+          last_seen_at: probes.length ? Math.max(...probes.map((p) => p.last_seen_at || 0)) || null : null, validated: hy.validated, validated_at: hy.validated_at,
+          best_progress: best ? best.progress : 0, best_scheme: best ? best.name : null, alerts: al.length, critical: al.filter((a) => a.severity === 'critical').length, spark };
+      });
+      const probes = db.probes.map(probeView);
+      const active = db.alerts.filter((a) => !a.resolved_at).map(alertView).sort((a, b) => ({ critical: 0, warning: 1, info: 2 }[a.severity] - { critical: 0, warning: 1, info: 2 }[b.severity]) || b.triggered_at - a.triggered_at);
+      return { site: db.site, now: t, heaps, alerts: active.slice(0, 12), unassigned_probes: probes.filter((p) => p.active && !p.heap_id),
+        kpis: { heaps_active: heaps.length, heaps_hygienized: heaps.filter((h) => h.validated).length, probes_total: probes.filter((p) => p.active).length,
+          probes_online: probes.filter((p) => p.active && p.last_seen_at && t - p.last_seen_at <= 10800).length, probes_unassigned: probes.filter((p) => p.active && !p.heap_id).length,
+          alerts_active: active.length, alerts_unacknowledged: active.filter((a) => !a.acknowledged_at).length, alerts_critical: active.filter((a) => a.severity === 'critical').length } };
+    }],
+    ['GET', /^\/heaps$/, (m, b, q) => db.heaps.filter((h) => q.get('include_closed') === '1' || h.phase !== 'termine').map((h) => {
+      const ps = db.probes.map(probeView).filter((p) => p.heap_id === h.id);
+      return { ...strip(h), probe_count: ps.length, core_max: ps.length ? Math.max(...ps.map((p) => p.last_core_temp ?? -99)) : null };
+    })],
+    ['POST', /^\/heaps$/, (m, b) => {
+      if (db.heaps.some((h) => h.code.toLowerCase() === b.code.toLowerCase())) err('Cet identifiant existe déjà');
+      const h = { id: id(), code: b.code, name: b.name || '', feedstock: b.feedstock || '', phase: b.phase || 'thermophile', hygiene_scheme_id: b.hygiene_scheme_id, formed_at: b.formed_at || now(), closed_at: null,
+        volume_m3: b.volume_m3, pos_x: b.pos_x ?? 10, pos_y: b.pos_y ?? 10, size_x: b.size_x || 40, size_y: b.size_y || 6, notes: b.notes || '', created_at: now() };
+      db.heaps.push(h);
+      db.events.push({ id: id(), heap_id: h.id, at: h.formed_at, kind: 'constitution', note: h.feedstock, user_id: 1, user_name: user().display_name });
+      audit('heap.create', 'heap', h.id, `Andain ${h.code} créé`);
+      return strip(h);
+    }],
+    ['GET', /^\/heaps\/(\d+)$/, (m) => {
+      const h = db.heaps.find((x) => x.id === +m[1]) || err('Andain introuvable');
+      const ms = db.measurements.filter((x) => x.heap_id === h.id && x.t >= now() - 86400).map((x) => x.core);
+      return { heap: strip(h), probes: db.probes.map(probeView).filter((p) => p.heap_id === h.id), hygiene: hygiene(h),
+        alerts: db.alerts.filter((a) => a.heap_id === h.id).map(alertView).sort((a, b) => (a.resolved_at ? 1 : 0) - (b.resolved_at ? 1 : 0) || b.triggered_at - a.triggered_at),
+        stats_24h: { min: ms.length ? Math.min(...ms) : null, max: ms.length ? Math.max(...ms) : null, avg: ms.length ? ms.reduce((a, c) => a + c, 0) / ms.length : null, count: ms.length },
+        measurement_count: db.measurements.filter((x) => x.heap_id === h.id).length };
+    }],
+    ['PUT', /^\/heaps\/(\d+)$/, (m, b) => {
+      const h = db.heaps.find((x) => x.id === +m[1]);
+      const oldPhase = h.phase;
+      Object.assign(h, b, { hygiene_scheme_id: b.hygiene_scheme_id ?? null });
+      if (b.phase === 'termine' && oldPhase !== 'termine') {
+        h.closed_at = now();
+        db.assignments.filter((a) => a.heap_id === h.id && !a.unassigned_at).forEach((a) => { a.unassigned_at = now(); a.reason += ' · retirée : clôture de l’andain'; });
+      }
+      audit('heap.update', 'heap', h.id, `Andain ${h.code} modifié`);
+      return strip(h);
+    }],
+    ['PUT', /^\/heaps\/(\d+)\/position$/, (m, b) => { Object.assign(db.heaps.find((x) => x.id === +m[1]), b); return { ok: true }; }],
+    ['GET', /^\/heaps\/(\d+)\/measurements$/, (m, b, q) => seriesFor((x) => x.heap_id === +m[1], +q.get('from'), +q.get('to'), +q.get('max_points'))],
+    ['GET', /^\/heaps\/(\d+)\/hygiene$/, (m) => hygiene(db.heaps.find((x) => x.id === +m[1]))],
+    ['GET', /^\/heaps\/(\d+)\/events$/, (m) => db.events.filter((e) => e.heap_id === +m[1]).sort((a, b) => b.at - a.at)],
+    ['POST', /^\/heaps\/(\d+)\/events$/, (m, b) => { db.events.push({ id: id(), heap_id: +m[1], at: b.at || now(), kind: b.kind, note: b.note, user_id: 1, user_name: user().display_name }); return { ok: true }; }],
+    ['GET', /^\/heaps\/(\d+)\/assignments$/, (m) => db.assignments.filter((a) => a.heap_id === +m[1]).sort((a, b) => b.assigned_at - a.assigned_at).map((a) => {
+      const p = db.probes.find((x) => x.id === a.probe_id), u = db.users.find((x) => x.id === a.assigned_by);
+      return { ...a, probe_label: p.label, probe_hw_id: p.hw_id, heap_code: db.heaps.find((x) => x.id === a.heap_id).code, user_name: u ? u.display_name : null };
+    })],
+    ['GET', /^\/probes$/, () => db.probes.map(probeView).sort((a, b) => (b.active - a.active) || ((a.heap_id == null) - (b.heap_id == null)) || a.label.localeCompare(b.label))],
+    ['POST', /^\/probes$/, (m, b) => {
+      if (db.probes.some((p) => p.hw_id.toLowerCase() === b.hw_id.toLowerCase())) err('Cet identifiant existe déjà');
+      const p = { id: id(), hw_id: b.hw_id, label: b.label || '', protocol: b.protocol, model: b.model || '', dual_sensor: !!b.dual_sensor, probe_length_cm: b.probe_length_cm, modbus_config: b.modbus_config ? JSON.stringify(b.modbus_config) : null,
+        battery: null, rssi: null, last_seen_at: null, last_core_temp: null, last_ambient_temp: null, active: b.active !== false, notes: b.notes || '', created_at: now() };
+      db.probes.push(p);
+      return probeView(p);
+    }],
+    ['GET', /^\/probes\/lookup\/(.+)$/, (m) => {
+      const k = decodeURIComponent(m[1]).toLowerCase();
+      const p = db.probes.find((x) => x.hw_id.toLowerCase() === k || x.label.toLowerCase() === k) || err(`Sonde « ${k} » introuvable`);
+      return probeView(p);
+    }],
+    ['GET', /^\/probes\/(\d+)$/, (m) => {
+      const p = db.probes.find((x) => x.id === +m[1]) || err('Sonde introuvable');
+      const asg = db.assignments.filter((a) => a.probe_id === p.id).sort((a, b) => b.assigned_at - a.assigned_at).map((a) => ({ ...a, heap_code: db.heaps.find((h) => h.id === a.heap_id).code, user_name: db.users.find((u) => u.id === a.assigned_by)?.display_name }));
+      return { probe: probeView(p), assignments: asg, measurement_count: db.measurements.filter((x) => x.probe_id === p.id).length };
+    }],
+    ['PUT', /^\/probes\/(\d+)$/, (m, b) => { const p = db.probes.find((x) => x.id === +m[1]); Object.assign(p, b, { modbus_config: b.modbus_config ? JSON.stringify(b.modbus_config) : null }); return probeView(p); }],
+    ['DELETE', /^\/probes\/(\d+)$/, (m) => {
+      if (db.measurements.some((x) => x.probe_id === +m[1])) err('La sonde possède des mesures : désactivez-la plutôt que de la supprimer (traçabilité)');
+      db.probes = db.probes.filter((x) => x.id !== +m[1]); return { ok: true };
+    }],
+    ['GET', /^\/probes\/(\d+)\/measurements$/, (m, b, q) => seriesFor((x) => x.probe_id === +m[1], +q.get('from'), +q.get('to'), +q.get('max_points'))],
+    ['POST', /^\/probes\/(\d+)\/assign$/, (m, b) => {
+      const pid = +m[1], h = db.heaps.find((x) => x.id === b.heap_id);
+      const cur = openAssign(pid);
+      if (cur && cur.heap_id === h.id) return { ok: true, unchanged: true };
+      const t = now();
+      if (cur) { cur.unassigned_at = t; cur.reason += ` · déplacée vers ${h.code}`; }
+      db.assignments.push({ id: id(), probe_id: pid, heap_id: h.id, assigned_at: t, unassigned_at: null, assigned_by: 1, reason: b.reason || 'Affectation' });
+      if (b.log_turning) db.events.push({ id: id(), heap_id: h.id, at: t, kind: 'retournement', note: `Sonde ${db.probes.find((p) => p.id === pid).label} repositionnée`, user_id: 1, user_name: user().display_name });
+      audit('probe.assign', 'probe', pid, `Sonde déplacée vers ${h.code}`);
+      return { ok: true, probe: probeView(db.probes.find((p) => p.id === pid)), previous_heap_id: cur ? cur.heap_id : null };
+    }],
+    ['POST', /^\/probes\/(\d+)\/unassign$/, (m, b) => { const a = openAssign(+m[1]); if (a) { a.unassigned_at = now(); a.reason += ` · retirée : ${b.reason || 'mise en stock'}`; } return { ok: true, previous_heap_id: a ? a.heap_id : null }; }],
+    ['GET', /^\/alerts$/, (m, b, q) => {
+      const st = q.get('status') || 'active';
+      return db.alerts.filter((a) => (st === 'active' ? !a.resolved_at : st === 'unacknowledged' ? !a.resolved_at && !a.acknowledged_at : st === 'resolved' ? a.resolved_at : true))
+        .map(alertView).sort((a, b) => (a.resolved_at ? 1 : 0) - (b.resolved_at ? 1 : 0) || b.triggered_at - a.triggered_at);
+    }],
+    ['GET', /^\/alerts\/(\d+)$/, (m) => {
+      const a = db.alerts.find((x) => x.id === +m[1]) || err('Alarme introuvable');
+      return { alert: alertView(a), events: db.alertEvents.filter((e) => e.alert_id === a.id).sort((x, y) => x.at - y.at).map((e) => ({ ...e, user_name: db.users.find((u) => u.id === e.user_id)?.display_name || null, channel_name: db.channels.find((c) => c.id === e.channel_id)?.name || null })) };
+    }],
+    ['POST', /^\/alerts\/(\d+)\/ack$/, (m, b) => {
+      const a = db.alerts.find((x) => x.id === +m[1]);
+      if (a.acknowledged_at) err('Alarme déjà acquittée');
+      Object.assign(a, { acknowledged_at: now(), acknowledged_by: 1, ack_comment: b.comment });
+      db.alertEvents.push({ id: id(), alert_id: a.id, at: now(), action: 'acknowledged', user_id: 1, detail: b.comment || 'Acquittée' });
+      return alertView(a);
+    }],
+    ['POST', /^\/alerts\/(\d+)\/comment$/, (m, b) => { db.alertEvents.push({ id: id(), alert_id: +m[1], at: now(), action: 'comment', user_id: 1, detail: b.comment }); return { ok: true }; }],
+    ['GET', /^\/rules$/, () => db.rules],
+    ['PUT', /^\/rules\/(\d+)$/, (m, b) => { const r = db.rules.find((x) => x.id === +m[1]); Object.assign(r, b); audit('rule.update', 'alert_rule', r.id, r.name); return r; }],
+    ['GET', /^\/channels$/, () => db.channels],
+    ['POST', /^\/channels$/, (m, b) => { const c = { id: id(), ...b, created_at: now() }; db.channels.push(c); return c; }],
+    ['PUT', /^\/channels\/(\d+)$/, (m, b) => { const c = db.channels.find((x) => x.id === +m[1]); Object.assign(c, b); return c; }],
+    ['DELETE', /^\/channels\/(\d+)$/, (m) => { db.channels = db.channels.filter((x) => x.id !== +m[1]); return { ok: true }; }],
+    ['POST', /^\/channels\/(\d+)\/test$/, (m) => ({ ok: false, error: 'Démonstration : aucun message réellement envoyé' })],
+    ['GET', /^\/hygiene-schemes$/, () => db.schemes],
+    ['POST', /^\/hygiene-schemes$/, (m, b) => { db.schemes.push({ id: id(), ...b }); return { ok: true }; }],
+    ['PUT', /^\/hygiene-schemes\/(\d+)$/, (m, b) => { Object.assign(db.schemes.find((x) => x.id === +m[1]), b); return { ok: true }; }],
+    ['DELETE', /^\/hygiene-schemes\/(\d+)$/, (m) => { db.schemes = db.schemes.filter((x) => x.id !== +m[1]); return { ok: true }; }],
+    ['GET', /^\/users$/, () => db.users],
+    ['POST', /^\/users$/, (m, b) => { db.users.push({ id: id(), ...b, active: b.active !== false, created_at: now() }); return { ok: true }; }],
+    ['PUT', /^\/users\/(\d+)$/, (m, b) => { Object.assign(db.users.find((x) => x.id === +m[1]), b); return { ok: true }; }],
+    ['GET', /^\/audit$/, () => db.audit],
+    ['GET', /^\/integration$/, () => ({ ingest_token: db.token, token_from_env: false, auto_register_probes: true,
+      endpoints: { generic: `${db.site.public_url}/api/v1/telemetry`, ttn: `${db.site.public_url}/api/v1/ingest/ttn`, chirpstack: `${db.site.public_url}/api/v1/ingest/chirpstack`, sigfox: `${db.site.public_url}/api/v1/ingest/sigfox` } })],
+    ['POST', /^\/integration\/rotate-token$/, () => { db.token = [...Array(64)].map(() => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''); return { ingest_token: db.token }; }],
+  ];
+
+  window.TerraPulseMock = (method, fullPath, body) => new Promise((resolve, reject) => {
+    setTimeout(() => {
+      try {
+        const [path, qs] = fullPath.split('?');
+        const q = new URLSearchParams(qs || '');
+        const r = routes.find(([mm, re]) => mm === method && re.test(path));
+        if (!r) throw new Error(`Démo : route ${method} ${path} non simulée`);
+        resolve(clone(r[2](path.match(r[1]), body ? clone(body) : {}, q)));
+      } catch (e) {
+        reject(e);
+      }
+    }, 40);
+  });
+})();
+
+</script>
+<script>
+/* TerraPulse — interface web (JavaScript natif, sans dépendance ni CDN). */
+'use strict';
+
+(() => {
+  // ═════════════════════════════ Utilitaires ═════════════════════════════
+  const $ = (sel, el = document) => el.querySelector(sel);
+  const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const nowS = () => Math.floor(Date.now() / 1000);
+
+  const state = {
+    user: null,
+    site: { name: '', timezone: 'Europe/Paris', width_m: 160, height_m: 90 },
+    rules: [],
+    schemes: [],
+    alertCount: 0,
+    cleanup: null,
+    shellReady: false,
+    theme: 'light',
+  };
+
+  const tz = () => state.site.timezone || 'Europe/Paris';
+  const dtf = (o) => new Intl.DateTimeFormat('fr-FR', { timeZone: tz(), ...o });
+  const fmtDT = (ts) => (ts ? dtf({ day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(ts * 1000) : '—');
+  const fmtD = (ts) => (ts ? dtf({ day: '2-digit', month: '2-digit', year: 'numeric' }).format(ts * 1000) : '—');
+  const fmtDM = (ts) => dtf({ day: '2-digit', month: '2-digit' }).format(ts * 1000);
+  const fmtHM = (ts) => dtf({ hour: '2-digit', minute: '2-digit' }).format(ts * 1000);
+  const fmtTemp = (v, d = 1) => (v == null || Number.isNaN(v) ? '—' : `${Number(v).toFixed(d).replace('.', ',')} °C`);
+  const fmtNum = (v, d = 0) => (v == null ? '—' : Number(v).toFixed(d).replace('.', ','));
+  const duration = (s) => {
+    s = Math.max(0, Math.round(s));
+    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+    if (d) return h ? `${d} j ${h} h` : `${d} j`;
+    if (h) return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`;
+    return `${m} min`;
+  };
+  const ago = (ts) => (ts ? (nowS() - ts < 60 ? "à l'instant" : `il y a ${duration(nowS() - ts)}`) : 'jamais');
+  const toLocalInput = (ts) => {
+    const d = new Date(ts * 1000);
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  };
+  const fromLocalInput = (v) => (v ? Math.floor(new Date(v).getTime() / 1000) : null);
+  const dateInput = (ts) => toLocalInput(ts).slice(0, 10);
+  const initials = (n) => (n || '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const can = (role) => state.user && (role === 'admin' ? state.user.role === 'admin' : ['admin', 'operator'].includes(state.user.role));
+
+  const PHASES = { constitution: 'Constitution', thermophile: 'Thermophile', maturation: 'Maturation', termine: 'Terminé' };
+  const PHASE_BADGE = { constitution: 'blue', thermophile: 'terra', maturation: 'green', termine: '' };
+  const SEV = { critical: 'Critique', warning: 'Attention', info: 'Information' };
+  const SEV_BADGE = { critical: 'red', warning: 'amber', info: 'blue' };
+  const PROTOCOLS = { lorawan: 'LoRaWAN', sigfox: 'Sigfox', modbus: 'Modbus TCP', http: 'HTTP / API' };
+  const EVENT_KINDS = {
+    constitution: 'Constitution', retournement: 'Retournement', arrosage: 'Arrosage', criblage: 'Criblage',
+    analyse: 'Analyse', observation: 'Observation', cloture: 'Clôture',
+  };
+  const RULE_KINDS = {
+    core_above: 'Cœur au-dessus de', core_below: 'Cœur en dessous de', ambient_above: 'Air/boîtier au-dessus de',
+    no_data: 'Silence radio de plus de', battery_low: 'Batterie sous',
+  };
+  const RULE_UNIT = { core_above: '°C', core_below: '°C', ambient_above: '°C', no_data: 'min', battery_low: '%' };
+
+  /** État thermique d'un andain (couleur de la carte et des cartes). */
+  function thermal(v) {
+    if (v == null) return { key: 'none', hex: '#A8A293', label: 'Sans donnée' };
+    if (v > 70) return { key: 'hot', hex: '#B42318', label: 'Surchauffe' };
+    if (v >= 65) return { key: 'warm', hex: '#D97706', label: 'Vigilance' };
+    if (v >= 45) return { key: 'ok', hex: '#3F7A36', label: 'Optimal' };
+    return { key: 'cool', hex: '#3B7EA1', label: 'Refroidissement' };
+  }
+
+  // ═════════════════════════════ Icônes & illustrations ═════════════════════════════
+  const IC = {
+    dashboard: '<rect x="3" y="3" width="7.5" height="9" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="1.6"/><rect x="13.5" y="11.5" width="7.5" height="9.5" rx="1.6"/><rect x="3" y="15" width="7.5" height="6" rx="1.6"/>',
+    heap: '<path d="M2 19.5h20"/><path d="M3.5 19.5C5 13.5 8 9.5 12 9.5s7 4 8.5 10"/><path d="M8.5 16c1-1 2.2-1.5 3.5-1.5"/><path d="M15.5 4.5L13 14"/><circle cx="16" cy="3.8" r="1.3"/>',
+    probe: '<path d="M14 14.5V5a2 2 0 1 0-4 0v9.5a4 4 0 1 0 4 0z"/><path d="M12 9.5v7"/>',
+    scan: '<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><rect x="8" y="8" width="3" height="3" rx=".5"/><rect x="13" y="13" width="3" height="3" rx=".5"/><path d="M13 8h3v3M8 13v3h3"/>',
+    bell: '<path d="M18 16.5V11a6 6 0 1 0-12 0v5.5L4 18.5h16z"/><path d="M10 21.5h4"/>',
+    file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+    settings: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    edit: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
+    check: '<path d="M4.5 12.5l5 5L19.5 7"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    download: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+    arrow: '<path d="M4 12h15M13 6l6 6-6 6"/>',
+    map: '<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+    battery: '<rect x="2.5" y="7" width="17" height="10" rx="2"/><path d="M22 10.5v3M6 10.5v3"/>',
+    signal: '<path d="M4 20v-3M9 20v-7M14 20V9M19 20V5"/>',
+    nosignal: '<path d="M4 20v-3M9 20v-7M14 20v-6M3 3l18 18"/>',
+    nfc: '<path d="M6 8.5a5 5 0 0 0 0 7M9.5 6a9 9 0 0 1 0 12M13 4a12.5 12.5 0 0 1 0 16M16.5 2.5a15 15 0 0 1 0 19"/>',
+    camera: '<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+    shield: '<path d="M12 3l7.5 3v6c0 4.5-3 7.5-7.5 9-4.5-1.5-7.5-4.5-7.5-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/>',
+    flame: '<path d="M12 21c-4 0-6.5-2.7-6.5-6.3 0-3.5 2.6-5.4 3.8-8.7 2.2 1.4 2.9 3.4 2.7 5.3 1.1-.7 1.8-1.9 1.9-3.6 2.4 1.8 4.6 4.3 4.6 7.3 0 3.4-2.5 6-6.5 6z"/>',
+    snow: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/>',
+    alert: '<path d="M12 4L2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/>',
+    leaf: '<path d="M5 19c0-8 5.5-14 15-14 0 9.5-6 15-14 15"/><path d="M5 19c3-4 6-6.5 10-8"/>',
+    microbe: '<circle cx="12" cy="12" r="5"/><path d="M12 7V4M12 20v-3M7 12H4M20 12h-3M8.5 8.5l-2-2M17.5 17.5l-2-2M15.5 8.5l2-2M6.5 17.5l2-2"/>',
+    cycle: '<path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/>',
+    send: '<path d="M21 3L10 14M21 3l-6.5 18-4.5-7-7-4.5z"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    back: '<path d="M15 6l-6 6 6 6"/>',
+    print: '<path d="M7 9V3.5h10V9M7 17H4.5V9h15v8H17"/><rect x="7" y="14" width="10" height="6.5"/>',
+    history: '<path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4l3 2"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16 7l2.5 2.5M14 9l2 2"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    message: '<path d="M4 5h16v11H9l-5 4z"/>',
+    eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  };
+  const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
+
+  const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#F4F1EA"/>
+    <path d="M10 29c0-11 7.5-18 21-18 0 12.5-7.5 20-18.5 20" fill="#8CB369"/>
+    <path d="M10.5 29c4-5.5 8.5-9 14-11" stroke="#2D5A27" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M4 22.5h6.5l2.5-5 4 10 3-6.5h16" stroke="#C85A32" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+  /** Coupe d'un andain avec sonde inox bi-température insérée au cœur. */
+  let illuSeq = 0;
+  const WINDROW = (opts = {}) => windrowSvg(opts, ++illuSeq);
+  const windrowSvg = (opts, n) => `<svg class="illu" viewBox="0 0 560 300" role="img" aria-label="Coupe d'un andain de compost avec une sonde de température insérée au cœur">
+    <defs>
+      <linearGradient id="wr-soil-${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5233"/><stop offset="1" stop-color="#4A3220"/></linearGradient>
+      <radialGradient id="wr-core-${n}" cx="50%" cy="72%" r="50%"><stop offset="0" stop-color="#F6B53F" stop-opacity=".95"/><stop offset=".45" stop-color="#E2742C" stop-opacity=".7"/><stop offset="1" stop-color="#C85A32" stop-opacity="0"/></radialGradient>
+      <linearGradient id="wr-steel-${n}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9AA3A6"/><stop offset=".5" stop-color="#E9EEF0"/><stop offset="1" stop-color="#8C9598"/></linearGradient>
+    </defs>
+    <path d="M18 262h524" stroke="${opts.ground || '#2A4A25'}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M40 260C95 120 190 78 280 78s185 42 240 182z" fill="url(#wr-soil-${n})"/>
+    <ellipse cx="280" cy="205" rx="170" ry="70" fill="url(#wr-core-${n})"/>
+    <path d="M80 232c60-14 120-20 200-20s140 6 200 20M110 192c50-12 100-17 170-17s120 5 170 17M150 150c40-9 80-13 130-13s90 4 130 13" stroke="#3B2818" stroke-opacity=".35" stroke-width="2" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>
+    <g fill="#F4E3C1" opacity=".75">
+      <circle cx="210" cy="214" r="4"/><circle cx="228" cy="226" r="2.5"/><circle cx="340" cy="222" r="3.5"/><circle cx="318" cy="238" r="2.5"/><circle cx="262" cy="242" r="3"/><circle cx="380" cy="196" r="2.5"/><circle cx="182" cy="190" r="2.5"/>
+    </g>
+    <g stroke="#F4E3C1" stroke-width="1.6" fill="none" opacity=".8">
+      <circle cx="300" cy="182" r="7"/><path d="M300 175v-4M300 189v4M293 182h-4M307 182h4"/>
+      <circle cx="236" cy="168" r="5"/><path d="M236 163v-3M236 173v3M231 168h-3M241 168h3"/>
+    </g>
+    <g fill="none" stroke="#C9DCBF" stroke-width="3" stroke-linecap="round" opacity=".55">
+      <path d="M200 70c-10-14 8-20 -2-36"/><path d="M290 58c-10-14 8-20-2-36"/><path d="M372 72c-10-14 8-20-2-36"/>
+    </g>
+    <path d="M408 38L300 214" stroke="url(#wr-steel-${n})" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="300" cy="214" r="7" fill="#F6B53F" stroke="#fff" stroke-width="2.5"/>
+    <circle cx="352" cy="129" r="4.5" fill="#8CB369" stroke="#fff" stroke-width="2"/>
+    <g transform="translate(386 6) rotate(31)">
+      <rect x="0" y="0" width="44" height="30" rx="7" fill="#2D5A27" stroke="#F4F1EA" stroke-width="2.5"/>
+      <path d="M30 0v-18" stroke="#F4F1EA" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="-20" r="3.5" fill="#C85A32"/>
+      <path d="M9 11h6M9 18h14" stroke="#C9DCBF" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <g font-family="Inter,system-ui,sans-serif" font-weight="700">
+      <rect x="430" y="120" width="104" height="50" rx="12" fill="#F4F1EA"/>
+      <text x="444" y="141" font-size="11" fill="#6E6A60" font-weight="600">CŒUR</text>
+      <text x="444" y="161" font-size="19" fill="#C85A32">${opts.temp || '64,2 °C'}</text>
+      <path d="M430 145L362 200" stroke="#F4F1EA" stroke-width="1.5" stroke-dasharray="3 4"/>
+    </g>
+    <g fill="#8CB369"><path d="M60 262c-4-16 6-26 20-28-1 15-8 24-20 28z"/><path d="M500 262c4-16-6-26-20-28 1 15 8 24 20 28z"/></g>
+  </svg>`;
+
+  const PROBE_ILLU = `<svg class="illu" viewBox="0 0 200 140" aria-hidden="true">
+    <path d="M20 128h160" stroke="var(--border-strong)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M40 126c18-44 40-62 60-62s42 18 60 62z" fill="var(--terra-100)"/>
+    <path d="M118 26l-18 98" stroke="#9AA3A6" stroke-width="5" stroke-linecap="round"/>
+    <rect x="104" y="8" width="30" height="22" rx="6" fill="var(--forest)"/>
+    <path d="M140 12a10 10 0 0 1 0 14M147 7a17 17 0 0 1 0 24" stroke="var(--terra)" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </svg>`;
+
+  // ═════════════════════════════ API ═════════════════════════════
+  const api = {
+    async req(method, path, body) {
+      if (window.TerraPulseMock) return window.TerraPulseMock(method, path, body);
+      const opts = { method, credentials: 'same-origin', headers: {} };
+      if (body !== undefined) {
+        opts.headers['Content-Type'] = 'application/json';
+        opts.body = JSON.stringify(body);
+      }
+      let res;
+      try {
+        res = await fetch(`/api/v1${path}`, opts);
+      } catch (e) {
+        throw new Error('Serveur injoignable — vérifiez la connexion réseau');
+      }
+      const isJson = (res.headers.get('content-type') || '').includes('json');
+      const data = isJson ? await res.json() : null;
+      if (res.status === 401 && path !== '/auth/login') {
+        state.user = null;
+        state.shellReady = false;
+        renderLogin();
+        throw new Error('Session expirée : reconnectez-vous');
+      }
+      if (!res.ok) throw new Error((data && data.error) || `Erreur ${res.status}`);
+      return data;
+    },
+    get: (p) => api.req('GET', p),
+    post: (p, b = {}) => api.req('POST', p, b),
+    put: (p, b = {}) => api.req('PUT', p, b),
+    del: (p) => api.req('DELETE', p),
+  };
+
+  function download(path) {
+    if (window.TerraPulseMock) return toast('Téléchargement indisponible dans la démonstration', 'error');
+    const a = document.createElement('a');
+    a.href = `/api/v1${path}`;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  // ═════════════════════════════ Interface : toasts, modales ═════════════════════════════
+  function toast(msg, kind = '') {
+    const el = document.createElement('div');
+    el.className = `toast ${kind}`;
+    el.innerHTML = `${icon(kind === 'error' ? 'alert' : kind === 'ok' ? 'check' : 'info', 'sm')}<span>${esc(msg)}</span>`;
+    $('#toasts').appendChild(el);
+    setTimeout(() => el.remove(), kind === 'error' ? 6000 : 3500);
+  }
+
+  const fail = (e) => toast(e.message || String(e), 'error');
+
+  /** Fenêtre modale. `onSubmit(data, form)` reçoit les champs du formulaire ; renvoyer false garde la fenêtre ouverte. */
+  function modal(title, body, { submit = 'Enregistrer', onSubmit, danger = false, wide = false, onOpen } = {}) {
+    const dlg = $('#modal');
+    dlg.style.width = wide ? 'min(820px, calc(100vw - 24px))' : '';
+    dlg.innerHTML = `<form method="dialog" class="modal-form">
+      <div class="modal-h"><h2>${esc(title)}</h2><button type="button" class="btn ghost icon" data-close aria-label="Fermer">${icon('x')}</button></div>
+      <div class="modal-b">${body}</div>
+      ${onSubmit ? `<div class="modal-f"><button type="button" class="btn" data-close>Annuler</button>
+        <button type="submit" class="btn ${danger ? 'terra' : 'primary'}">${esc(submit)}</button></div>` : ''}
+    </form>`;
+    const form = $('form', dlg);
+    $$('[data-close]', dlg).forEach((b) => b.addEventListener('click', () => dlg.close()));
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (!onSubmit) return dlg.close();
+      const btn = $('button[type=submit]', form);
+      btn.disabled = true;
+      try {
+        const data = formData(form);
+        const keep = await onSubmit(data, form);
+        if (keep !== false) dlg.close();
+      } catch (e) {
+        fail(e);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    dlg.showModal();
+    if (onOpen) onOpen(dlg);
+    const first = $('input:not([type=hidden]):not([readonly]), select, textarea', dlg);
+    if (first) first.focus();
+    return dlg;
+  }
+
+  function confirmBox(title, text, action, label = 'Confirmer') {
+    modal(title, `<p>${text}</p>`, { submit: label, danger: true, onSubmit: action });
+  }
+
+  function formData(form) {
+    const out = {};
+    for (const el of form.elements) {
+      if (!el.name) continue;
+      if (el.type === 'checkbox') out[el.name] = el.checked;
+      else if (el.type === 'number') out[el.name] = el.value === '' ? null : Number(el.value.replace(',', '.'));
+      else out[el.name] = el.value;
+    }
+    return out;
+  }
+
+  const field = (label, input, hint = '', cls = '') =>
+    `<div class="field ${cls}"><label>${esc(label)}</label>${input}${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
+  const options = (pairs, selected) => pairs.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(selected ?? '') ? 'selected' : ''}>${esc(l)}</option>`).join('');
+
+  function pageHead(title, { crumbs = [], actions = '', sub = '' } = {}) {
+    const c = crumbs.length
+      ? `<div class="crumbs">${crumbs.map(([href, l]) => (href ? `<a href="${href}">${esc(l)}</a>` : `<span>${esc(l)}</span>`)).join(icon('arrow', 'sm'))}</div>`
+      : '';
+    return `<div class="topbar"><div>${c}<h1>${title}</h1>${sub ? `<p class="muted" style="margin-top:4px">${sub}</p>` : ''}</div>
+      <div class="actions">${actions}</div></div>`;
+  }
+
+  const empty = (illu, title, text, action = '') => `<div class="empty">${illu}<h3>${esc(title)}</h3><p>${text}</p>${action}</div>`;
+  const sevIcon = (s) => icon(s === 'critical' ? 'flame' : s === 'warning' ? 'alert' : 'info');
+  const phaseBadge = (p) => `<span class="badge ${PHASE_BADGE[p] || ''}">${esc(PHASES[p] || p)}</span>`;
+
+  // ═════════════════════════════ Graphiques ═════════════════════════════
+  /** Mini-courbe (SVG) d'une série [[t, v], …]. */
+  function sparkline(points, color) {
+    if (!points || points.length < 2) return '<svg class="spark" viewBox="0 0 100 30"></svg>';
+    const ts = points.map((p) => p[0]), vs = points.map((p) => p[1]);
+    const t0 = Math.min(...ts), t1 = Math.max(...ts), v0 = Math.min(...vs) - 1, v1 = Math.max(...vs) + 1;
+    const pts = points.map(([t, v]) => `${(((t - t0) / (t1 - t0 || 1)) * 100).toFixed(1)},${(28 - ((v - v0) / (v1 - v0 || 1)) * 26).toFixed(1)}`).join(' ');
+    return `<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+  }
+
+  /**
+   * Graphique interactif multi-séries.
+   * opts : { from, to, series: [{ name, color, dash, width, points: [[t, v]] }], thresholds: [{ v, label, color }], height }
+   */
+  function lineChart(el, opts) {
+    const H = opts.height || 280;
+    const m = { l: 40, r: 16, t: 14, b: 30 };
+    const all = opts.series.flatMap((s) => s.points.map((p) => p[1])).filter((v) => v != null && Number.isFinite(v));
+    (opts.thresholds || []).forEach((t) => all.push(t.v));
+    let ymin = all.length ? Math.floor((Math.min(...all) - 3) / 10) * 10 : 0;
+    let ymax = all.length ? Math.ceil((Math.max(...all) + 3) / 10) * 10 : 80;
+    if (ymax - ymin < 20) ymax = ymin + 20;
+    const { from, to } = opts;
+    const span = Math.max(1, to - from);
+    // Interruption des courbes sur les trous de transmission.
+    const gapOf = (pts) => {
+      const d = [];
+      for (let i = 1; i < pts.length; i++) d.push(pts[i][0] - pts[i - 1][0]);
+      d.sort((a, b) => a - b);
+      const med = d.length ? d[Math.floor(d.length / 2)] : 3600;
+      return Math.max(med * 4, 2 * 3600);
+    };
+
+    let W = 0;
+    const draw = () => {
+      W = Math.max(300, el.clientWidth);
+      const pw = W - m.l - m.r, ph = H - m.t - m.b;
+      const sx = (t) => m.l + ((t - from) / span) * pw;
+      const sy = (v) => m.t + ph - ((v - ymin) / (ymax - ymin)) * ph;
+      const stepY = ymax - ymin > 60 ? 20 : 10;
+      let g = '';
+      for (let v = ymin; v <= ymax; v += stepY) {
+        g += `<line class="gridline" x1="${m.l}" x2="${W - m.r}" y1="${sy(v)}" y2="${sy(v)}"/><text x="${m.l - 8}" y="${sy(v) + 4}" text-anchor="end">${v}°</text>`;
+      }
+      // Graduations temporelles alignées sur l'heure locale du navigateur.
+      const steps = [3600, 3 * 3600, 6 * 3600, 12 * 3600, 86400, 2 * 86400, 7 * 86400, 14 * 86400, 30 * 86400];
+      const step = steps.find((s) => span / s <= pw / 90) || 60 * 86400;
+      const d0 = new Date(from * 1000);
+      if (step >= 86400) d0.setHours(24, 0, 0, 0);
+      else d0.setMinutes(60, 0, 0);
+      let x = '';
+      const inc = step < 86400 ? 3600 : step;
+      for (let t = d0.getTime() / 1000; t <= to; t += inc) {
+        if (step < 86400 && (new Date(t * 1000).getHours() * 3600) % step !== 0) continue;
+        const label = step >= 86400 ? fmtDM(t) : fmtHM(t) === '00:00' ? fmtDM(t) : fmtHM(t);
+        x += `<line class="gridline" x1="${sx(t)}" x2="${sx(t)}" y1="${m.t}" y2="${H - m.b}" stroke-opacity=".5"/><text x="${sx(t)}" y="${H - 9}" text-anchor="middle">${label}</text>`;
+      }
+      let th = '';
+      for (const t of opts.thresholds || []) {
+        th += `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(t.v)}" y2="${sy(t.v)}" stroke="${t.color}" stroke-width="1.4" stroke-dasharray="5 5"/>
+          <text class="thr" x="${m.l + 6}" y="${sy(t.v) - 5}" fill="${t.color}">${esc(t.label)}</text>`;
+      }
+      let paths = '';
+      for (const s of opts.series) {
+        const pts = s.points.filter((p) => p[1] != null);
+        if (!pts.length) continue;
+        const gap = gapOf(pts);
+        let d = '';
+        pts.forEach((p, i) => {
+          const cmd = i === 0 || p[0] - pts[i - 1][0] > gap ? 'M' : 'L';
+          d += `${cmd}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`;
+        });
+        paths += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" ${s.dash ? 'stroke-dasharray="4 4"' : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
+      }
+      const legend = opts.series
+        .map((s) => `<span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px"><i style="width:14px;height:3px;border-radius:2px;background:${s.color};display:inline-block"></i>${esc(s.name)}</span>`)
+        .join('');
+      el.innerHTML = `<div class="legend" style="margin-bottom:8px">${legend}</div>
+        <svg viewBox="0 0 ${W} ${H}" height="${H}"><g class="axis">${g}${x}</g>${th}${paths}
+          <line class="cursor" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/>
+          <g class="dots"></g>
+          <rect class="hit" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent"/></svg>
+        <div class="tip" hidden></div>`;
+      if (!all.length) {
+        el.insertAdjacentHTML('beforeend', `<p class="muted" style="text-align:center;margin-top:-${H / 2 + 10}px;position:relative">Aucune mesure sur la période</p>`);
+        return;
+      }
+      const svg = $('svg', el), tip = $('.tip', el), cursor = $('.cursor', svg), dots = $('.dots', svg);
+      const nearest = (pts, t) => {
+        let lo = 0, hi = pts.length - 1;
+        while (hi - lo > 1) {
+          const mid = (lo + hi) >> 1;
+          if (pts[mid][0] < t) lo = mid; else hi = mid;
+        }
+        return Math.abs(pts[lo][0] - t) < Math.abs(pts[hi][0] - t) ? pts[lo] : pts[hi];
+      };
+      const move = (ev) => {
+        const r = svg.getBoundingClientRect();
+        const px = ((ev.clientX - r.left) / r.width) * W;
+        const t = from + ((px - m.l) / pw) * span;
+        let rows = '', dotsHtml = '', tt = null;
+        for (const s of opts.series) {
+          const pts = s.points.filter((p) => p[1] != null);
+          if (!pts.length) continue;
+          const p = nearest(pts, t);
+          if (Math.abs(p[0] - t) > gapOf(pts)) continue;
+          tt = tt ?? p[0];
+          dotsHtml += `<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="4" fill="${s.color}" stroke="var(--surface)" stroke-width="2"/>`;
+          rows += `<div class="l"><span><i style="background:${s.color}"></i> ${esc(s.name)}</span><b style="margin:0">${fmtTemp(p[1])}</b></div>`;
+        }
+        if (!rows) return leave();
+        cursor.setAttribute('x1', sx(tt));
+        cursor.setAttribute('x2', sx(tt));
+        cursor.setAttribute('visibility', 'visible');
+        dots.innerHTML = dotsHtml;
+        tip.hidden = false;
+        tip.innerHTML = `<b>${fmtDT(Math.round(tt))}</b>${rows}`;
+        const left = Math.min(Math.max((sx(tt) / W) * r.width, 90), r.width - 90);
+        tip.style.left = `${left}px`;
+        tip.style.top = `${(m.t / H) * r.height + 30}px`;
+      };
+      const leave = () => {
+        cursor.setAttribute('visibility', 'hidden');
+        dots.innerHTML = '';
+        tip.hidden = true;
+      };
+      const hit = $('.hit', svg);
+      hit.addEventListener('pointermove', move);
+      hit.addEventListener('pointerdown', move);
+      hit.addEventListener('pointerleave', leave);
+    };
+    draw();
+    let last = el.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (Math.abs(el.clientWidth - last) > 4) {
+        last = el.clientWidth;
+        draw();
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }
+
+  const PROBE_COLORS = ['#C85A32', '#8A3B1E', '#D97706', '#6B4E2E'];
+  const AIR_COLORS = ['#3B7EA1', '#6FA3C0', '#2B5D78', '#8DB9D2'];
+
+  function chartFromSeries(data, showAmbient = true) {
+    const series = [];
+    data.series.forEach((s, i) => {
+      series.push({ name: `Cœur ${s.label}`, color: PROBE_COLORS[i % 4], width: 2.2, points: s.points.map((p) => [p[0], p[1]]) });
+    });
+    if (showAmbient) {
+      data.series.forEach((s, i) => {
+        if (s.points.some((p) => p[2] != null)) series.push({ name: `Air ${s.label}`, color: AIR_COLORS[i % 4], width: 1.5, dash: true, points: s.points.map((p) => [p[0], p[2]]) });
+      });
+    }
+    return series;
+  }
+
+  function thresholds() {
+    const out = [];
+    const seen = new Set();
+    for (const s of state.schemes.filter((x) => x.enabled)) {
+      if (seen.has(s.min_temp)) continue;
+      seen.add(s.min_temp);
+      out.push({ v: s.min_temp, label: `Hygiénisation ${fmtNum(s.min_temp)} °C`, color: s.min_temp >= 70 ? '#B42318' : '#3F7A36' });
+    }
+    const hot = state.rules.find((r) => r.kind === 'core_above' && r.enabled);
+    if (hot && !seen.has(hot.threshold)) out.push({ v: hot.threshold, label: `Surchauffe ${fmtNum(hot.threshold)} °C`, color: '#B42318' });
+    const low = state.rules.find((r) => r.kind === 'core_below' && r.enabled);
+    if (low && !seen.has(low.threshold)) out.push({ v: low.threshold, label: `Seuil bas ${fmtNum(low.threshold)} °C`, color: '#3B7EA1' });
+    return out;
+  }
+
+  // ═════════════════════════════ Carte du site ═════════════════════════════
+  function siteMap(el, { heaps, editable = false }) {
+    const W = Number(state.site.width_m) || 160, H = Number(state.site.height_m) || 90;
+    let editing = false;
+    const render = () => {
+      let grid = '';
+      for (let x = 10; x < W; x += 10) grid += `<line class="map-grid" x1="${x}" x2="${x}" y1="0" y2="${H}"/>`;
+      for (let y = 10; y < H; y += 10) grid += `<line class="map-grid" x1="0" x2="${W}" y1="${y}" y2="${y}"/>`;
+      const blocks = heaps
+        .map((h) => {
+          const st = thermal(h.core_max);
+          const fs = Math.max(1.6, Math.min(h.size_y * 0.36, h.size_x * 0.16, 3.4));
+          const label = `${h.code} · ${h.core_max == null ? '—' : `${fmtNum(h.core_max)}°`}`;
+          const alarm = h.critical > 0
+            ? `<rect class="map-alarm" x="-0.8" y="-0.8" width="${h.size_x + 1.6}" height="${h.size_y + 1.6}" rx="2.2" fill="none" stroke="#B42318" stroke-width="0.6"/>`
+            : '';
+          return `<g class="map-heap" data-id="${h.id}" transform="translate(${h.pos_x} ${h.pos_y})">
+            ${alarm}<rect width="${h.size_x}" height="${h.size_y}" rx="${Math.min(1.6, h.size_y / 3)}" fill="${st.hex}"/>
+            <rect width="${h.size_x}" height="${h.size_y}" rx="${Math.min(1.6, h.size_y / 3)}" fill="url(#mapsheen)"/>
+            <text x="${h.size_x / 2}" y="${h.size_y / 2 + fs * 0.36}" text-anchor="middle" font-size="${fs}" fill="#fff">${esc(label)}</text>
+            ${h.validated ? `<circle cx="${h.size_x - 1.4}" cy="1.4" r="0.9" fill="#fff"/><path d="M${h.size_x - 1.85} 1.45l.35.35.75-.75" stroke="#2D5A27" stroke-width=".28" fill="none"/>` : ''}
+          </g>`;
+        })
+        .join('');
+      el.innerHTML = `<div class="map-wrap ${editing ? 'editing' : ''}">
+        <svg viewBox="-2 -2 ${W + 4} ${H + 4}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Plan du site">
+          <defs><linearGradient id="mapsheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient></defs>
+          <rect class="map-ground" x="0" y="0" width="${W}" height="${H}" rx="2"/>${grid}
+          <g transform="translate(${W - 14} ${H - 3})"><path d="M0 0h10" stroke="var(--muted)" stroke-width=".4"/><path d="M0 -.8v1.6M10 -.8v1.6" stroke="var(--muted)" stroke-width=".4"/>
+            <text x="5" y="-1.4" font-size="2.2" text-anchor="middle" fill="var(--muted)">10 m</text></g>
+          ${blocks}
+        </svg>
+        ${editing ? '<div class="map-edit-hint">Glissez pour déplacer · double-clic pour pivoter</div>' : ''}
+      </div>`;
+      bind();
+    };
+
+    const bind = () => {
+      const svg = $('svg', el);
+      $$('.map-heap', svg).forEach((g) => {
+        const heap = heaps.find((h) => String(h.id) === g.dataset.id);
+        if (!editing) {
+          g.addEventListener('click', () => (location.hash = `#/andains/${heap.id}`));
+          return;
+        }
+        let start = null;
+        const pt = (ev) => {
+          const p = svg.createSVGPoint();
+          p.x = ev.clientX;
+          p.y = ev.clientY;
+          return p.matrixTransform(svg.getScreenCTM().inverse());
+        };
+        g.addEventListener('pointerdown', (ev) => {
+          ev.preventDefault();
+          g.setPointerCapture(ev.pointerId);
+          const p = pt(ev);
+          start = { x: p.x, y: p.y, ox: heap.pos_x, oy: heap.pos_y };
+          g.classList.add('dragging');
+        });
+        g.addEventListener('pointermove', (ev) => {
+          if (!start) return;
+          const p = pt(ev);
+          heap.pos_x = Math.round(Math.min(Math.max(0, start.ox + p.x - start.x), W - heap.size_x) * 2) / 2;
+          heap.pos_y = Math.round(Math.min(Math.max(0, start.oy + p.y - start.y), H - heap.size_y) * 2) / 2;
+          g.setAttribute('transform', `translate(${heap.pos_x} ${heap.pos_y})`);
+        });
+        const end = async () => {
+          if (!start) return;
+          const moved = start.ox !== heap.pos_x || start.oy !== heap.pos_y;
+          start = null;
+          g.classList.remove('dragging');
+          if (moved) await savePos(heap);
+        };
+        g.addEventListener('pointerup', end);
+        g.addEventListener('pointercancel', end);
+        g.addEventListener('dblclick', async () => {
+          [heap.size_x, heap.size_y] = [heap.size_y, heap.size_x];
+          heap.pos_x = Math.min(heap.pos_x, W - heap.size_x);
+          heap.pos_y = Math.min(heap.pos_y, H - heap.size_y);
+          render();
+          await savePos(heap);
+        });
+      });
+    };
+
+    const savePos = async (h) => {
+      try {
+        await api.put(`/heaps/${h.id}/position`, { pos_x: h.pos_x, pos_y: h.pos_y, size_x: h.size_x, size_y: h.size_y });
+        toast(`Andain ${h.code} repositionné`, 'ok');
+      } catch (e) {
+        fail(e);
+      }
+    };
+
+    render();
+    return {
+      toggleEdit() {
+        if (!editable) return false;
+        editing = !editing;
+        render();
+        return editing;
+      },
+    };
+  }
+
+  const mapLegend = `<div class="legend">
+    <span><i style="background:#3F7A36"></i>Optimal 45–65 °C</span><span><i style="background:#D97706"></i>Vigilance 65–70 °C</span>
+    <span><i style="background:#B42318"></i>Surchauffe &gt; 70 °C</span><span><i style="background:#3B7EA1"></i>Refroidissement &lt; 45 °C</span>
+    <span><i style="background:#A8A293"></i>Sans donnée</span></div>`;
+
+  // ═════════════════════════════ Coque de l'application ═════════════════════════════
+  const NAV = [
+    ['#/', 'dashboard', 'Tableau de bord', /^\/$/],
+    ['#/andains', 'heap', 'Andains', /^\/andains/],
+    ['#/sondes', 'probe', 'Sondes', /^\/sondes/],
+    ['#/scan', 'scan', 'Scanner une sonde', /^\/scan/],
+    ['#/alertes', 'bell', 'Alarmes', /^\/alertes/],
+    ['#/rapports', 'file', 'Registres & exports', /^\/rapports/],
+    ['#/reglages', 'settings', 'Réglages', /^\/reglages/],
+  ];
+
+  function renderShell() {
+    const u = state.user;
+    $('#app').innerHTML = `<div class="shell">
+      <aside class="sidebar">
+        <div class="brand">${LOGO}<div><b>TerraPulse</b><small>${esc(state.site.name || 'Thermométrie des andains')}</small></div></div>
+        <nav class="nav">${NAV.map(([h, i, l]) => `<a href="${h}" data-nav="${h}">${icon(i)}<span>${l}</span>${h === '#/alertes' ? '<span class="count" hidden></span>' : ''}</a>`).join('')}</nav>
+        <div class="sidebar-foot">
+          <div class="who"><span class="avatar">${esc(initials(u.display_name))}</span><div><div>${esc(u.display_name)}</div><small>${esc({ admin: 'Administrateur', operator: 'Opérateur', viewer: 'Lecture seule' }[u.role] || u.role)}</small></div></div>
+          <div class="signature">par Le fil à retordre · Compost &amp; Co</div>
+          <div class="row"><button class="btn" data-act="theme">${icon(state.theme === 'dark' ? 'sun' : 'moon', 'sm')} Thème</button><button class="btn" data-act="logout">${icon('logout', 'sm')} Quitter</button></div>
+        </div>
+      </aside>
+      <div style="min-width:0">
+        <div class="mobile-bar">${LOGO.replace('<svg', '<svg width="30" height="30"')}<b>TerraPulse</b><span class="spacer"></span>
+          <button class="btn icon" data-act="theme" aria-label="Thème">${icon(state.theme === 'dark' ? 'sun' : 'moon')}</button>
+          <button class="btn icon" data-act="menu" aria-label="Menu">${icon('menu')}</button></div>
+        <main class="main" id="main"></main>
+      </div>
+    </div>
+    <nav class="tabbar">
+      <a href="#/" data-nav="#/">${icon('dashboard')}Accueil</a>
+      <a href="#/andains" data-nav="#/andains">${icon('heap')}Andains</a>
+      <a href="#/scan" data-nav="#/scan" class="scan">${icon('scan')}Scanner</a>
+      <a href="#/alertes" data-nav="#/alertes">${icon('bell')}Alarmes<span class="count" hidden></span></a>
+      <a href="#/sondes" data-nav="#/sondes">${icon('probe')}Sondes</a>
+    </nav>`;
+    $$('[data-act=theme]').forEach((b) => b.addEventListener('click', () => {
+      setTheme(state.theme === 'dark' ? 'light' : 'dark');
+      renderShell();
+      route();
+    }));
+    $$('[data-act=logout]').forEach((b) => b.addEventListener('click', logout));
+    $$('[data-act=menu]').forEach((b) => b.addEventListener('click', () => {
+      modal('Menu', `<nav class="stack" style="gap:8px">${NAV.map(([h, i, l]) => `<a class="btn" style="justify-content:flex-start" href="${h}" data-close>${icon(i)} ${l}</a>`).join('')}
+        <button type="button" class="btn danger" style="justify-content:flex-start" data-logout>${icon('logout')} Se déconnecter</button></nav>`);
+      $$('#modal a[data-close]').forEach((a) => a.addEventListener('click', () => $('#modal').close()));
+      $('#modal [data-logout]').addEventListener('click', () => { $('#modal').close(); logout(); });
+    }));
+    state.shellReady = true;
+    updateAlertBadge();
+  }
+
+  function setTheme(t) {
+    state.theme = t;
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('cp-theme', t); } catch (e) { /* stockage indisponible */ }
+  }
+
+  async function logout() {
+    try { await api.post('/auth/logout'); } catch (e) { /* déjà déconnecté */ }
+    state.user = null;
+    state.shellReady = false;
+    renderLogin();
+  }
+
+  async function updateAlertBadge() {
+    try {
+      const list = await api.get('/alerts?status=unacknowledged&limit=500');
+      state.alertCount = list.length;
+      $$('.count').forEach((c) => {
+        c.hidden = !list.length;
+        c.textContent = list.length;
+      });
+      document.title = list.length ? `(${list.length}) TerraPulse` : 'TerraPulse';
+    } catch (e) { /* silencieux */ }
+  }
+
+  // ═════════════════════════════ Connexion ═════════════════════════════
+  function renderLogin() {
+    if (state.cleanup) { state.cleanup(); state.cleanup = null; }
+    $('#app').innerHTML = `<div class="login">
+      <section class="login-art">
+        <div class="row" style="gap:12px">${LOGO.replace('<svg', '<svg width="40" height="40"')}<b style="font-family:var(--font-display);font-size:22px;color:#fff">TerraPulse</b></div>
+        <div><h1>La température de vos andains, en temps réel.</h1>
+          <p>Sondes IoT réaffectables en un geste, alarmes WhatsApp, Signal, Telegram ou e-mail, registres d'hygiénisation prêts pour l'inspection.</p></div>
+        ${WINDROW()}
+        <div class="feature-list"><span>${icon('shield', 'sm')} Traçabilité ICPE</span><span>${icon('bell', 'sm')} Alertes multicanal</span><span>${icon('cycle', 'sm')} Retournements suivis</span></div>
+      </section>
+      <section class="login-form"><form class="card form" id="login">
+        <div><h2 style="font-size:22px">Connexion</h2><p class="muted" style="margin-top:4px">Accès réservé aux équipes de la plateforme.</p></div>
+        ${field('Identifiant', '<input name="username" autocomplete="username" required autocapitalize="none">')}
+        ${field('Mot de passe', '<input name="password" type="password" autocomplete="current-password" required>')}
+        <button class="btn primary xl" type="submit">Se connecter</button>
+        <p class="signature">par Le fil à retordre · Compost &amp; Co</p>
+        <p class="muted" style="font-size:12.5px">Premier démarrage : le mot de passe du compte <code>admin</code> figure dans le journal du service.</p>
+      </form></section></div>`;
+    $('#login').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const btn = $('button', ev.target);
+      btn.disabled = true;
+      try {
+        const res = await api.post('/auth/login', formData(ev.target));
+        state.user = res.user;
+        await boot();
+      } catch (e) {
+        fail(e);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  // ═════════════════════════════ Routage ═════════════════════════════
+  const ROUTES = [
+    [/^\/$/, viewDashboard],
+    [/^\/andains$/, viewHeaps],
+    [/^\/andains\/(\d+)$/, viewHeap],
+    [/^\/sondes$/, viewProbes],
+    [/^\/sondes\/(\d+)$/, viewProbe],
+    [/^\/scan(?:\/(.+))?$/, viewScan],
+    [/^\/alertes$/, viewAlerts],
+    [/^\/alertes\/(\d+)$/, viewAlert],
+    [/^\/rapports$/, viewReports],
+    [/^\/reglages(?:\/(\w+))?$/, viewSettings],
+  ];
+
+  async function route() {
+    if (!state.user) return;
+    if (!state.shellReady) renderShell();
+    if (state.cleanup) { state.cleanup(); state.cleanup = null; }
+    const path = decodeURIComponent(location.hash.replace(/^#/, '') || '/').split('?')[0];
+    const hit = ROUTES.find(([re]) => re.test(path));
+    $$('[data-nav]').forEach((a) => {
+      const nav = NAV.find((n) => n[0] === a.dataset.nav);
+      a.classList.toggle('active', !!nav && nav[3].test(path));
+    });
+    const main = $('#main');
+    if (!hit) {
+      main.innerHTML = pageHead('Page introuvable') + empty(PROBE_ILLU, 'Cette page n’existe pas', '<a href="#/">Retour au tableau de bord</a>');
+      return;
+    }
+    const args = path.match(hit[0]).slice(1);
+    try {
+      const cleanup = await hit[1](main, ...args);
+      if (typeof cleanup === 'function') state.cleanup = cleanup;
+    } catch (e) {
+      main.innerHTML = pageHead('Erreur') + `<div class="card card-b">${esc(e.message)}</div>`;
+    }
+    window.scrollTo(0, 0);
+  }
+
+  // ═════════════════════════════ Tableau de bord ═════════════════════════════
+  async function viewDashboard(main) {
+    const d = await api.get('/dashboard');
+    state.site = d.site;
+    const k = d.kpis;
+    const tile = (ic, cls, val, label) => `<div class="card kpi"><div class="kpi-ic ${cls}">${icon(ic, 'lg')}</div><div><b>${val}</b><span>${label}</span></div></div>`;
+    main.innerHTML = `${pageHead(esc(d.site.name || 'Tableau de bord'), {
+      sub: `Mis à jour ${fmtHM(d.now)} · fuseau ${esc(d.site.timezone)}`,
+      actions: `<a class="btn" href="#/rapports">${icon('file', 'sm')} Registres</a>${can('operator') ? `<a class="btn primary" href="#/scan">${icon('scan', 'sm')} Scanner une sonde</a>` : ''}`,
+    })}
+      <div class="kpis">
+        ${tile('heap', 'terra', k.heaps_active, 'andains suivis')}
+        ${tile('shield', 'green', `${k.heaps_hygienized}<small style="font-size:15px;color:var(--muted)"> / ${k.heaps_active}</small>`, 'hygiénisés')}
+        ${tile('signal', 'sky', `${k.probes_online}<small style="font-size:15px;color:var(--muted)"> / ${k.probes_total}</small>`, 'sondes en ligne')}
+        ${tile('bell', k.alerts_critical ? 'terra' : 'amber', k.alerts_active, `alarmes actives${k.alerts_critical ? ` · <b style="display:inline;font-size:13px;color:var(--red)">${k.alerts_critical} critique(s)</b>` : ''}`)}
+      </div>
+      <div class="grid dash">
+        <div class="stack">
+          <section class="card"><div class="card-h"><div><h2>Plan de la plateforme</h2><span class="sub">Couleur = température cœur la plus haute de l'andain</span></div>
+            ${can('operator') ? `<button class="btn sm" id="edit-map">${icon('map', 'sm')} Modifier le plan</button>` : ''}</div>
+            <div class="card-b"><div id="map"></div><div style="margin-top:12px">${mapLegend}</div></div></section>
+          <section><div class="row" style="margin:4px 2px 12px"><h2>Andains actifs</h2><span class="spacer"></span><a href="#/andains" class="muted">Tous les andains ${icon('arrow', 'sm')}</a></div>
+            ${d.heaps.length ? `<div class="heap-cards">${d.heaps.map(heapCard).join('')}</div>` : `<div class="card">${empty(WINDROW(), 'Aucun andain suivi', 'Créez votre premier andain puis affectez-lui une sonde.', can('operator') ? `<a class="btn primary" href="#/andains">${icon('plus', 'sm')} Créer un andain</a>` : '')}</div>`}
+          </section>
+        </div>
+        <div class="stack">
+          <section class="card"><div class="card-h"><h2>Alarmes en cours</h2><a href="#/alertes" class="muted" style="font-size:13px">Historique ${icon('arrow', 'sm')}</a></div>
+            <div class="card-b">${d.alerts.length ? d.alerts.map((a) => alertRow(a, true)).join('') : `<div class="empty" style="padding:18px">${icon('shield', 'lg')}<p>Aucune alarme : tout est sous contrôle.</p></div>`}</div></section>
+          <section class="card"><div class="card-h"><h2>Sondes disponibles</h2><span class="sub">${d.unassigned_probes.length} en stock</span></div>
+            <div class="card-b stack" style="gap:10px">${d.unassigned_probes.length
+              ? d.unassigned_probes.map((p) => `<div class="probe-chip">${icon('probe')}<div><div class="cell-title">${esc(p.label || p.hw_id)}</div><div class="cell-sub mono">${esc(p.hw_id)}</div></div>
+                <span class="spacer"></span>${can('operator') ? `<button class="btn sm" data-assign="${p.id}">${icon('arrow', 'sm')} Affecter</button>` : ''}</div>`).join('')
+              : '<p class="muted">Toutes les sondes actives sont en place dans un andain.</p>'}</div></section>
+          <section class="card card-b" style="display:grid;gap:10px">
+            <div class="row">${icon('leaf', 'lg')}<h3>Barèmes d'hygiénisation</h3></div>
+            ${state.schemes.filter((s) => s.enabled).map((s) => `<div class="row" style="font-size:14px">${icon('check', 'sm')}<span>${esc(s.name)}</span></div>`).join('')}
+            <p class="muted" style="font-size:12.5px">Règle conservatrice : toutes les sondes de l'andain doivent rester au-dessus du seuil, sans trou de transmission.</p>
+          </section>
+        </div>
+      </div>`;
+    const map = siteMap($('#map'), { heaps: d.heaps, editable: can('operator') });
+    const editBtn = $('#edit-map');
+    if (editBtn) editBtn.addEventListener('click', () => {
+      const on = map.toggleEdit();
+      editBtn.innerHTML = on ? `${icon('check', 'sm')} Terminer` : `${icon('map', 'sm')} Modifier le plan`;
+      editBtn.classList.toggle('primary', on);
+    });
+    bindAlertActions(main, () => route());
+    $$('[data-assign]', main).forEach((b) => b.addEventListener('click', () => assignModal(Number(b.dataset.assign), null, () => route())));
+    const timer = setInterval(() => {
+      if (!$('#modal').open && !(editBtn && editBtn.classList.contains('primary'))) route();
+    }, 60000);
+    return () => clearInterval(timer);
+  }
+
+  function heapCard(h) {
+    const st = thermal(h.core_max);
+    const hyg = h.validated
+      ? `<span class="badge green">${icon('check', 'sm')} Hygiénisé</span>`
+      : `<div style="display:grid;gap:4px"><div class="meta"><span>Hygiénisation</span><span>${Math.round(h.best_progress * 100)} %</span></div><div class="progress"><i style="width:${Math.round(h.best_progress * 100)}%"></i></div></div>`;
+    return `<a class="card heap-card" href="#/andains/${h.id}" style="--state:${st.hex}">
+      <div class="top"><div><div class="code">${esc(h.code)}</div><div class="name">${esc(h.name || h.feedstock)}</div></div>${phaseBadge(h.phase)}</div>
+      <div class="row" style="align-items:flex-end"><div class="temp">${h.core_max == null ? '—' : fmtNum(h.core_max, 1)}<small> °C</small></div>
+        <span class="spacer"></span>${h.critical ? `<span class="badge red">${icon('flame', 'sm')} ${h.critical}</span>` : h.alerts ? `<span class="badge amber">${icon('bell', 'sm')} ${h.alerts}</span>` : ''}</div>
+      ${sparkline(h.spark, st.hex)}
+      ${hyg}
+      <div class="meta"><span>${h.probes.length} sonde(s)${h.ambient != null ? ` · air ${fmtTemp(h.ambient)}` : ''}</span><span>${ago(h.last_seen_at)}</span></div>
+    </a>`;
+  }
+
+  function alertRow(a, compact = false) {
+    const status = a.resolved_at
+      ? `<span class="badge">Résolue</span>`
+      : a.acknowledged_at
+        ? `<span class="badge green">${icon('check', 'sm')} Acquittée</span>`
+        : `<span class="badge ${SEV_BADGE[a.severity]}"><span class="dot ${a.severity === 'critical' ? 'pulse' : ''}"></span>${SEV[a.severity]}</span>`;
+    const ackBtn = !a.resolved_at && !a.acknowledged_at && can('operator') ? `<button class="btn sm" data-ack="${a.id}">${icon('check', 'sm')} Acquitter</button>` : '';
+    return `<div class="alert-item ${a.resolved_at ? 'resolved' : ''}">
+      <div class="alert-sev ${a.severity}">${sevIcon(a.severity)}</div>
+      <div><a href="#/alertes/${a.id}" class="msg" style="color:inherit">${esc(a.message)}</a>
+        <div class="when">${fmtDT(a.triggered_at)} · ${ago(a.triggered_at)}${a.acknowledged_at && !compact ? ` · acquittée par ${esc(a.ack_by_name || '—')}` : ''}</div>
+        <div class="row wrap" style="margin-top:6px;gap:6px">${status}${a.heap_code ? `<a class="badge" href="#/andains/${a.heap_id}">${icon('heap', 'sm')} ${esc(a.heap_code)}</a>` : ''}</div></div>
+      <div>${ackBtn}</div></div>`;
+  }
+
+  function bindAlertActions(root, after) {
+    $$('[data-ack]', root).forEach((b) => b.addEventListener('click', () => {
+      modal('Acquitter l’alarme', field('Commentaire (action engagée)', '<textarea name="comment" placeholder="Ex. : retournement programmé, arrosage effectué…"></textarea>', "L'acquittement est horodaté et tracé dans le journal d'audit."), {
+        submit: 'Acquitter',
+        onSubmit: async (data) => {
+          await api.post(`/alerts/${b.dataset.ack}/ack`, { comment: data.comment });
+          toast('Alarme acquittée', 'ok');
+          updateAlertBadge();
+          after();
+        },
+      });
+    }));
+  }
+
+  // ═════════════════════════════ Affectation d'une sonde ═════════════════════════════
+  async function assignModal(probeId, currentHeapId, after) {
+    const heaps = (await api.get('/heaps')).filter((h) => h.phase !== 'termine');
+    modal('Affecter la sonde', `<div class="form">
+      ${field('Andain de destination', `<select name="heap_id" required>${options(heaps.map((h) => [h.id, `${h.code}${h.name ? ` — ${h.name}` : ''}`]), currentHeapId)}</select>`)}
+      ${field('Motif', '<input name="reason" placeholder="Ex. : retournement, remplacement…">')}
+      <label class="check"><input type="checkbox" name="log_turning"> Consigner un retournement sur l'andain de destination</label></div>`, {
+      submit: 'Affecter',
+      onSubmit: async (data) => {
+        const res = await api.post(`/probes/${probeId}/assign`, { heap_id: Number(data.heap_id), reason: data.reason, log_turning: data.log_turning });
+        toast(res.unchanged ? 'La sonde est déjà sur cet andain' : `Sonde affectée à ${heaps.find((h) => h.id === Number(data.heap_id)).code}`, 'ok');
+        after && after();
+      },
+    });
+  }
+
+  // ═════════════════════════════ Andains ═════════════════════════════
+  async function viewHeaps(main) {
+    const showClosed = /closed=1/.test(location.hash);
+    const heaps = await api.get(`/heaps${showClosed ? '?include_closed=1' : ''}`);
+    main.innerHTML = `${pageHead('Andains', {
+      sub: `${heaps.length} andain(s) ${showClosed ? 'au total' : 'en cours'}`,
+      actions: `<a class="btn" href="${showClosed ? '#/andains' : '#/andains?closed=1'}">${icon('history', 'sm')} ${showClosed ? 'Masquer les terminés' : 'Afficher les terminés'}</a>
+        ${can('operator') ? `<button class="btn primary" id="new-heap">${icon('plus', 'sm')} Nouvel andain</button>` : ''}`,
+    })}
+    <div class="card">${heaps.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Andain</th><th>Phase</th><th class="hide-sm">Intrants</th><th class="num">T cœur</th><th class="num hide-sm">Sondes</th><th class="hide-sm">Constitué le</th><th class="num hide-sm">Volume</th></tr></thead><tbody>
+      ${heaps.map((h) => {
+        const st = thermal(h.core_max);
+        return `<tr class="clickable" data-href="#/andains/${h.id}"><td><div class="cell-title">${esc(h.code)}</div><div class="cell-sub">${esc(h.name)}</div></td>
+          <td>${phaseBadge(h.phase)}</td><td class="hide-sm">${esc(h.feedstock || '—')}</td>
+          <td class="num"><b style="color:${h.core_max == null ? 'inherit' : st.hex}">${fmtTemp(h.core_max)}</b></td>
+          <td class="num hide-sm">${h.probe_count}</td><td class="hide-sm">${fmtD(h.formed_at)}</td><td class="num hide-sm">${h.volume_m3 ? `${fmtNum(h.volume_m3)} m³` : '—'}</td></tr>`;
+      }).join('')}</tbody></table></div>` : empty(WINDROW(), 'Aucun andain', 'Créez un andain pour commencer le suivi thermique.')}</div>`;
+    $$('tr[data-href]', main).forEach((tr) => tr.addEventListener('click', () => (location.hash = tr.dataset.href)));
+    const nb = $('#new-heap');
+    if (nb) nb.addEventListener('click', () => heapForm(null, (h) => (location.hash = `#/andains/${h.id}`), heaps));
+  }
+
+  async function heapForm(heap, after, existing = []) {
+    if (!state.schemes.length) state.schemes = await api.get('/hygiene-schemes');
+    const h = heap || {};
+    // Position par défaut : sous le dernier andain du plan.
+    const nextY = existing.reduce((m, x) => Math.max(m, (x.pos_y || 0) + (x.size_y || 0) + 4), 8);
+    modal(heap ? `Modifier l'andain ${heap.code}` : 'Nouvel andain', `<div class="form-grid">
+      ${field('Code', `<input name="code" required maxlength="32" value="${esc(h.code || '')}" placeholder="A-12">`)}
+      ${field('Nom', `<input name="name" maxlength="120" value="${esc(h.name || '')}" placeholder="Andain déchets verts n°3">`)}
+      ${field('Intrants', `<input name="feedstock" maxlength="200" value="${esc(h.feedstock || '')}" placeholder="Déchets verts broyés, biodéchets…">`, '', 'full')}
+      ${field('Phase', `<select name="phase">${options(Object.entries(PHASES), h.phase || 'thermophile')}</select>`, heap ? 'Passer en « Terminé » libère les sondes et clôt l’andain.' : '')}
+      ${field('Barème exigé', `<select name="hygiene_scheme_id"><option value="">N'importe quel barème actif</option>${options(state.schemes.map((s) => [s.id, s.name]), h.hygiene_scheme_id)}</select>`)}
+      ${field('Date de constitution', `<input name="formed_at" type="datetime-local" value="${toLocalInput(h.formed_at || nowS())}">`)}
+      ${field('Volume (m³)', `<input name="volume_m3" type="number" step="1" min="0" value="${h.volume_m3 ?? ''}">`)}
+      ${field('Longueur sur le plan (m)', `<input name="size_x" type="number" step="0.5" min="1" value="${h.size_x ?? 40}">`)}
+      ${field('Largeur sur le plan (m)', `<input name="size_y" type="number" step="0.5" min="1" value="${h.size_y ?? 6}">`)}
+      ${field('Notes', `<textarea name="notes" maxlength="2000">${esc(h.notes || '')}</textarea>`, '', 'full')}</div>`, {
+      onSubmit: async (d) => {
+        const body = {
+          ...d,
+          formed_at: fromLocalInput(d.formed_at),
+          hygiene_scheme_id: d.hygiene_scheme_id ? Number(d.hygiene_scheme_id) : null,
+          pos_x: h.pos_x ?? 8,
+          pos_y: h.pos_y ?? Math.min(nextY, (state.site.height_m || 90) - (d.size_y || 6)),
+        };
+        const saved = heap ? await api.put(`/heaps/${heap.id}`, body) : await api.post('/heaps', body);
+        toast(heap ? 'Andain enregistré' : `Andain ${saved.code} créé`, 'ok');
+        after && after(saved);
+      },
+    });
+  }
+
+  async function viewHeap(main, id) {
+    const d = await api.get(`/heaps/${id}`);
+    const h = d.heap;
+    const online = d.probes.filter((p) => p.last_seen_at && nowS() - p.last_seen_at < 3 * 3600);
+    const core = online.length ? Math.max(...online.map((p) => p.last_core_temp).filter((v) => v != null)) : null;
+    const coreV = Number.isFinite(core) ? core : null;
+    const amb = online.map((p) => p.last_ambient_temp).find((v) => v != null);
+    const st = thermal(coreV);
+    const hyg = d.hygiene;
+    const valid = hyg.schemes.filter((s) => s.validated).sort((a, b) => a.validated_at - b.validated_at)[0];
+    const best = [...hyg.schemes].sort((a, b) => b.progress - a.progress)[0];
+    const closed = h.phase === 'termine';
+    main.innerHTML = `${pageHead(`Andain ${esc(h.code)} ${phaseBadge(h.phase)}`, {
+      crumbs: [['#/andains', 'Andains'], [null, h.code]],
+      sub: esc([h.name, h.feedstock].filter(Boolean).join(' · ')),
+      actions: `${can('operator') && !closed ? `<button class="btn" id="add-event">${icon('plus', 'sm')} Intervention</button>` : ''}
+        ${can('operator') ? `<button class="btn" id="edit-heap">${icon('edit', 'sm')} Modifier</button>` : ''}
+        <button class="btn" id="dl-csv">${icon('download', 'sm')} CSV</button>
+        <button class="btn primary" id="dl-pdf">${icon('file', 'sm')} Registre PDF</button>`,
+    })}
+    <section class="card hero" style="--state:${st.hex};margin-bottom:18px">
+      <div><div class="muted" style="font-size:12.5px;text-transform:uppercase;letter-spacing:.05em">Température cœur</div>
+        <div class="big-temp">${coreV == null ? '—' : fmtNum(coreV, 1)}<small> °C</small></div>
+        <span class="badge" style="margin-top:8px;color:${st.hex};border-color:currentColor;background:transparent">${st.label}</span></div>
+      <div class="stat-row">
+        <div><span>Air / boîtier</span><b>${fmtTemp(amb)}</b></div>
+        <div><span>Min 24 h</span><b>${fmtTemp(d.stats_24h.min)}</b></div>
+        <div><span>Max 24 h</span><b>${fmtTemp(d.stats_24h.max)}</b></div>
+        <div><span>Moyenne 24 h</span><b>${fmtTemp(d.stats_24h.avg)}</b></div>
+        <div><span>Âge</span><b>${duration((h.closed_at || nowS()) - h.formed_at)}</b></div>
+        <div><span>Volume</span><b>${h.volume_m3 ? `${fmtNum(h.volume_m3)} m³` : '—'}</b></div>
+      </div>
+      <div style="width:150px" class="hide-sm">${WINDROW({ temp: fmtTemp(coreV) })}</div>
+    </section>
+    <div class="grid dash">
+      <div class="stack">
+        <section class="card"><div class="card-h"><h2>Courbe de température</h2>
+          <div class="seg" id="range">${[['1', '24 h'], ['7', '7 j'], ['30', '30 j'], ['all', 'Tout']].map(([v, l]) => `<button data-r="${v}" class="${v === '7' ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+          <div class="card-b"><div class="chart" id="chart"></div></div></section>
+        <section class="card"><div class="card-h"><h2>Sondes en place</h2>${can('operator') && !closed ? `<button class="btn sm" id="add-probe">${icon('plus', 'sm')} Ajouter une sonde</button>` : ''}</div>
+          <div class="card-b stack" style="gap:10px">${d.probes.length ? d.probes.map((p) => probeChip(p)).join('') : '<p class="muted">Aucune sonde affectée à cet andain.</p>'}</div></section>
+        <section class="card"><div class="card-h"><h2>Interventions</h2></div><div class="card-b" id="events"><p class="muted">Chargement…</p></div></section>
+      </div>
+      <div class="stack">
+        <section class="card"><div class="card-h"><h2>Hygiénisation</h2><span class="sub">${hyg.samples} mesures analysées</span></div>
+          <div class="card-b">
+            ${hyg.validated
+              ? `<div class="verdict ok">${icon('shield', 'lg')}<div><b>Hygiénisation validée</b><small>${valid ? `${esc(valid.name)} — atteint le ${fmtDT(valid.validated_at)}` : ''}</small></div></div>`
+              : `<div class="verdict pending">${icon('clock', 'lg')}<div><b>En cours de validation</b><small>${best && best.best_duration_s ? `Meilleur plateau : ${duration(best.best_duration_s)} sur ${duration(best.duration_hours * 3600)}` : 'Aucun plateau au-dessus des seuils pour le moment'}</small></div></div>`}
+            <div style="margin-top:8px">${hyg.schemes.map((s) => `<div class="scheme">
+              <div class="row"><b style="font-size:14px">${esc(s.name)}</b>${s.required ? '<span class="badge terra">exigé</span>' : ''}<span class="spacer"></span>
+                ${s.validated ? `<span class="badge green">${icon('check', 'sm')} Validé</span>` : `<span class="muted" style="font-size:13px">${Math.round(s.progress * 100)} %</span>`}</div>
+              <div class="progress ${s.validated ? 'done' : ''}"><i style="width:${Math.round(s.progress * 100)}%"></i></div>
+              <div class="muted" style="font-size:12.5px">${s.best_duration_s ? `Plus long plateau ${duration(s.best_duration_s)} (${fmtTemp(s.best_min)} → ${fmtTemp(s.best_max)})` : 'Aucun plateau'}${s.current_duration_s != null ? ` · plateau en cours depuis ${duration(s.current_duration_s)}` : ''}</div>
+            </div>`).join('')}</div>
+          </div></section>
+        <section class="card"><div class="card-h"><h2>Alarmes</h2></div><div class="card-b">${d.alerts.length ? d.alerts.slice(0, 8).map((a) => alertRow(a)).join('') : '<p class="muted">Aucune alarme pour cet andain.</p>'}</div></section>
+        <section class="card"><div class="card-h"><h2>Historique des sondes</h2></div><div class="card-b" id="assign-hist"><p class="muted">Chargement…</p></div></section>
+      </div>
+    </div>`;
+
+    let stopChart = null;
+    const loadChart = async (r) => {
+      const to = h.closed_at || nowS();
+      const from = r === 'all' ? h.formed_at - 3600 : Math.max(h.formed_at - 3600, to - Number(r) * 86400);
+      const data = await api.get(`/heaps/${id}/measurements?from=${from}&to=${to}&max_points=900`);
+      if (stopChart) stopChart();
+      stopChart = lineChart($('#chart'), { from, to, series: chartFromSeries(data), thresholds: thresholds(), height: 300 });
+    };
+    $$('#range button', main).forEach((b) => b.addEventListener('click', () => {
+      $$('#range button', main).forEach((x) => x.classList.toggle('on', x === b));
+      loadChart(b.dataset.r).catch(fail);
+    }));
+    loadChart('7').catch(fail);
+
+    api.get(`/heaps/${id}/events`).then((evs) => {
+      $('#events').innerHTML = evs.length
+        ? `<ul class="timeline">${evs.map((e) => `<li class="${e.kind === 'retournement' ? 'warn' : e.kind === 'cloture' ? 'bad' : ''}"><div class="t-h">${esc(EVENT_KINDS[e.kind] || e.kind)}</div><div class="t-s">${fmtDT(e.at)}${e.user_name ? ` · ${esc(e.user_name)}` : ''}</div>${e.note ? `<div style="font-size:14px;margin-top:2px">${esc(e.note)}</div>` : ''}</li>`).join('')}</ul>`
+        : '<p class="muted">Aucune intervention enregistrée.</p>';
+    }).catch(fail);
+    api.get(`/heaps/${id}/assignments`).then((rows) => {
+      $('#assign-hist').innerHTML = rows.length
+        ? `<ul class="timeline">${rows.map((a) => `<li class="${a.unassigned_at ? 'info' : ''}"><div class="t-h"><a href="#/sondes/${a.probe_id}">${esc(a.probe_label || a.probe_hw_id)}</a></div>
+            <div class="t-s">${fmtDT(a.assigned_at)} → ${a.unassigned_at ? fmtDT(a.unassigned_at) : '<b>en place</b>'}</div><div class="t-s">${esc(a.reason)}${a.user_name ? ` · ${esc(a.user_name)}` : ''}</div></li>`).join('')}</ul>`
+        : '<p class="muted">Aucune affectation.</p>';
+    }).catch(fail);
+
+    const reload = () => route();
+    bindAlertActions(main, reload);
+    bindProbeChips(main, reload);
+    $('#dl-pdf').addEventListener('click', () => download(`/exports/heaps/${id}/registre.pdf`));
+    $('#dl-csv').addEventListener('click', () => download(`/exports/heaps/${id}/measurements.csv`));
+    const eb = $('#edit-heap');
+    if (eb) eb.addEventListener('click', () => heapForm(h, reload));
+    const ae = $('#add-event');
+    if (ae) ae.addEventListener('click', () => modal('Nouvelle intervention', `<div class="form">
+        ${field('Opération', `<select name="kind">${options(Object.entries(EVENT_KINDS).filter(([k]) => k !== 'constitution' && k !== 'cloture'), 'retournement')}</select>`)}
+        ${field('Date et heure', `<input type="datetime-local" name="at" value="${toLocalInput(nowS())}">`)}
+        ${field('Observation', '<textarea name="note" placeholder="Matériel utilisé, humidité, odeurs, quantité d’eau…"></textarea>')}</div>`, {
+      onSubmit: async (dd) => {
+        await api.post(`/heaps/${id}/events`, { kind: dd.kind, note: dd.note, at: fromLocalInput(dd.at) });
+        toast('Intervention enregistrée', 'ok');
+        reload();
+      },
+    }));
+    const ap = $('#add-probe');
+    if (ap) ap.addEventListener('click', async () => {
+      const probes = (await api.get('/probes')).filter((p) => p.active && p.heap_id !== h.id);
+      if (!probes.length) return toast('Aucune sonde disponible', 'error');
+      modal(`Ajouter une sonde à ${h.code}`, `<div class="form">
+        ${field('Sonde', `<select name="probe">${options(probes.map((p) => [p.id, `${p.label || p.hw_id}${p.heap_code ? ` (actuellement sur ${p.heap_code})` : ' (en stock)'}`]))}</select>`)}
+        <label class="check"><input type="checkbox" name="log_turning"> Consigner un retournement</label></div>`, {
+        submit: 'Affecter',
+        onSubmit: async (dd) => {
+          await api.post(`/probes/${dd.probe}/assign`, { heap_id: h.id, log_turning: dd.log_turning, reason: dd.log_turning ? 'Retournement' : 'Affectation' });
+          toast('Sonde affectée', 'ok');
+          reload();
+        },
+      });
+    });
+    return () => stopChart && stopChart();
+  }
+
+  function probeChip(p) {
+    const on = p.last_seen_at && nowS() - p.last_seen_at < 3 * 3600;
+    return `<div class="probe-chip">
+      <span style="color:${on ? '#3F7A36' : 'var(--red)'}" title="${on ? 'En ligne' : 'Hors ligne'}">${icon(on ? 'signal' : 'nosignal')}</span>
+      <div><a class="cell-title" href="#/sondes/${p.id}">${esc(p.label || p.hw_id)}</a><div class="cell-sub">${esc(PROTOCOLS[p.protocol] || p.protocol)} · ${ago(p.last_seen_at)}${p.battery != null ? ` · ${icon('battery', 'sm')} ${fmtNum(p.battery)} %` : ''}</div></div>
+      <div class="vals"><b>${fmtTemp(p.last_core_temp)}</b><div class="muted">air ${fmtTemp(p.last_ambient_temp)}</div></div>
+      ${can('operator') ? `<div class="row" style="gap:4px"><button class="btn sm" data-move="${p.id}" data-heap="${p.heap_id || ''}" title="Déplacer vers un autre andain">${icon('cycle', 'sm')}</button>
+        <button class="btn sm ghost" data-unassign="${p.id}" title="Retirer (mise en stock)">${icon('x', 'sm')}</button></div>` : ''}
+    </div>`;
+  }
+
+  function bindProbeChips(root, after) {
+    $$('[data-move]', root).forEach((b) => b.addEventListener('click', () => assignModal(Number(b.dataset.move), Number(b.dataset.heap) || null, after)));
+    $$('[data-unassign]', root).forEach((b) => b.addEventListener('click', () => modal('Retirer la sonde', field('Motif', '<input name="reason" placeholder="Mise en stock, maintenance…">'), {
+      submit: 'Retirer',
+      danger: true,
+      onSubmit: async (d) => {
+        await api.post(`/probes/${b.dataset.unassign}/unassign`, { reason: d.reason });
+        toast('Sonde retirée et mise en stock', 'ok');
+        after();
+      },
+    })));
+  }
+
+  // ═════════════════════════════ Sondes ═════════════════════════════
+  async function viewProbes(main) {
+    const [probes, heaps] = await Promise.all([api.get('/probes'), api.get('/heaps')]);
+    const active = heaps.filter((h) => h.phase !== 'termine');
+    const opts = (p) => `<option value="">— En stock —</option>${options(active.map((h) => [h.id, h.code]), p.heap_id)}`;
+    main.innerHTML = `${pageHead('Sondes', {
+      sub: `${probes.filter((p) => p.active).length} sonde(s) active(s) · réaffectation en un clic`,
+      actions: can('operator') ? `<a class="btn" href="#/scan">${icon('scan', 'sm')} Scanner</a><button class="btn primary" id="new-probe">${icon('plus', 'sm')} Nouvelle sonde</button>` : '',
+    })}
+    <div class="card">${probes.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Sonde</th><th class="hide-sm">Réseau</th><th>État</th><th class="num">Cœur</th><th class="num hide-sm">Air</th><th class="num hide-sm">Batterie</th><th>Andain</th><th></th></tr></thead><tbody>
+      ${probes.map((p) => {
+        const on = p.last_seen_at && nowS() - p.last_seen_at < 3 * 3600;
+        return `<tr><td><a class="cell-title" href="#/sondes/${p.id}">${esc(p.label || p.hw_id)}</a><div class="cell-sub mono">${esc(p.hw_id)}</div></td>
+          <td class="hide-sm"><span class="badge">${esc(PROTOCOLS[p.protocol] || p.protocol)}</span></td>
+          <td>${!p.active ? '<span class="badge">Désactivée</span>' : `<span class="row" style="gap:6px;color:${on ? '#3F7A36' : 'var(--red)'}"><span class="dot"></span><span style="color:var(--text);font-size:13px">${ago(p.last_seen_at)}</span></span>`}</td>
+          <td class="num"><b>${fmtTemp(p.last_core_temp)}</b></td><td class="num hide-sm">${fmtTemp(p.last_ambient_temp)}</td>
+          <td class="num hide-sm">${p.battery == null ? '—' : `<span style="color:${p.battery < 20 ? 'var(--red)' : 'inherit'}">${fmtNum(p.battery)} %</span>`}</td>
+          <td>${can('operator') && p.active ? `<select class="reassign" data-id="${p.id}" style="min-width:110px;min-height:34px;padding:4px 8px">${opts(p)}</select>` : esc(p.heap_code || 'En stock')}</td>
+          <td class="num"><a class="btn sm ghost" href="#/sondes/${p.id}" title="Détails">${icon('arrow', 'sm')}</a></td></tr>`;
+      }).join('')}</tbody></table></div>` : empty(PROBE_ILLU, 'Aucune sonde', 'Ajoutez vos sondes, ou laissez-les s’enregistrer automatiquement à leur première transmission.')}</div>`;
+    $$('select.reassign', main).forEach((s) => s.addEventListener('change', async () => {
+      s.disabled = true;
+      try {
+        if (s.value) {
+          await api.post(`/probes/${s.dataset.id}/assign`, { heap_id: Number(s.value), reason: 'Réaffectation' });
+          toast(`Sonde déplacée vers ${active.find((h) => h.id === Number(s.value)).code}`, 'ok');
+        } else {
+          await api.post(`/probes/${s.dataset.id}/unassign`, { reason: 'mise en stock' });
+          toast('Sonde mise en stock', 'ok');
+        }
+      } catch (e) {
+        fail(e);
+        route();
+      } finally {
+        s.disabled = false;
+      }
+    }));
+    const nb = $('#new-probe');
+    if (nb) nb.addEventListener('click', () => probeForm(null, (p) => (location.hash = `#/sondes/${p.id}`)));
+  }
+
+  function probeForm(probe, after) {
+    const p = probe || { protocol: 'lorawan', dual_sensor: true, active: true };
+    let mb = {};
+    try { mb = p.modbus_config ? JSON.parse(p.modbus_config) : {}; } catch (e) { mb = {}; }
+    modal(probe ? `Modifier ${p.label || p.hw_id}` : 'Nouvelle sonde', `<div class="form-grid">
+      ${field('Identifiant matériel', `<input name="hw_id" required maxlength="64" value="${esc(p.hw_id || '')}" placeholder="70B3D57ED0001234" class="mono">`, 'DevEUI LoRaWAN, ID Sigfox ou identifiant libre (Modbus, HTTP).')}
+      ${field('Libellé', `<input name="label" maxlength="60" value="${esc(p.label || '')}" placeholder="SND-08">`)}
+      ${field('Réseau', `<select name="protocol" id="proto">${options(Object.entries(PROTOCOLS), p.protocol)}</select>`)}
+      ${field('Modèle', `<input name="model" maxlength="120" value="${esc(p.model || '')}" placeholder="Sonde inox 1,5 m">`)}
+      ${field('Longueur de canne (cm)', `<input name="probe_length_cm" type="number" min="10" max="500" value="${p.probe_length_cm ?? ''}">`)}
+      <div class="field" style="align-content:end;gap:10px"><label class="check"><input type="checkbox" name="dual_sensor" ${p.dual_sensor ? 'checked' : ''}> Bi-température (cœur + air/boîtier)</label>
+        <label class="check"><input type="checkbox" name="active" ${p.active !== false ? 'checked' : ''}> Sonde active</label></div>
+      <div class="full" id="modbus" ${p.protocol === 'modbus' ? '' : 'hidden'}><div class="form-grid" style="padding:12px;border:1px dashed var(--border-strong);border-radius:12px">
+        ${field('Hôte Modbus TCP', `<input name="mb_host" value="${esc(mb.host || '')}" placeholder="192.168.1.50">`)}
+        ${field('Port', `<input name="mb_port" type="number" value="${mb.port ?? 502}">`)}
+        ${field('N° d’esclave', `<input name="mb_unit" type="number" value="${mb.unit_id ?? 1}">`)}
+        ${field('Fonction', `<select name="mb_function">${options([[3, '03 — holding registers'], [4, '04 — input registers']], mb.function ?? 3)}</select>`)}
+        ${field('Registre cœur', `<input name="mb_core" type="number" value="${mb.core_register ?? 0}">`)}
+        ${field('Registre air (optionnel)', `<input name="mb_amb" type="number" value="${mb.ambient_register ?? ''}">`)}
+        ${field('Format', `<select name="mb_format">${options([['int16', 'Entier signé 16 bits'], ['uint16', 'Entier 16 bits'], ['float32', 'Flottant 32 bits (ABCD)'], ['float32_swapped', 'Flottant 32 bits (CDAB)']], mb.format || 'int16')}</select>`)}
+        ${field('Échelle', `<input name="mb_scale" type="number" step="any" value="${mb.scale ?? 0.1}">`, 'Valeur = brut × échelle')}
+      </div></div>
+      ${field('Notes', `<textarea name="notes">${esc(p.notes || '')}</textarea>`, '', 'full')}</div>`, {
+      onOpen: (dlg) => $('#proto', dlg).addEventListener('change', (e) => ($('#modbus', dlg).hidden = e.target.value !== 'modbus')),
+      onSubmit: async (d) => {
+        const body = {
+          hw_id: d.hw_id, label: d.label, protocol: d.protocol, model: d.model, notes: d.notes,
+          probe_length_cm: d.probe_length_cm, dual_sensor: d.dual_sensor, active: d.active,
+          modbus_config: d.protocol === 'modbus'
+            ? { host: d.mb_host, port: d.mb_port, unit_id: d.mb_unit, function: Number(d.mb_function), core_register: d.mb_core, ambient_register: d.mb_amb, format: d.mb_format, scale: d.mb_scale }
+            : null,
+        };
+        const saved = probe ? await api.put(`/probes/${probe.id}`, body) : await api.post('/probes', body);
+        toast('Sonde enregistrée', 'ok');
+        after && after(saved);
+      },
+    });
+  }
+
+  async function viewProbe(main, id) {
+    const d = await api.get(`/probes/${id}`);
+    const p = d.probe;
+    const on = p.last_seen_at && nowS() - p.last_seen_at < 3 * 3600;
+    main.innerHTML = `${pageHead(esc(p.label || p.hw_id), {
+      crumbs: [['#/sondes', 'Sondes'], [null, p.label || p.hw_id]],
+      sub: `<span class="mono">${esc(p.hw_id)}</span> · ${esc(PROTOCOLS[p.protocol])}${p.model ? ` · ${esc(p.model)}` : ''}`,
+      actions: can('operator') ? `<button class="btn" id="edit-probe">${icon('edit', 'sm')} Modifier</button>
+        ${p.active ? `<button class="btn primary" id="move-probe">${icon('cycle', 'sm')} ${p.heap_id ? 'Déplacer' : 'Affecter'}</button>` : ''}` : '',
+    })}
+    <div class="grid dash">
+      <div class="stack">
+        <section class="card hero" style="grid-template-columns:auto 1fr">
+          <div><div class="muted" style="font-size:12.5px;text-transform:uppercase;letter-spacing:.05em">Dernière mesure cœur</div>
+            <div class="big-temp" style="--state:${thermal(p.last_core_temp).hex}">${p.last_core_temp == null ? '—' : fmtNum(p.last_core_temp, 1)}<small> °C</small></div></div>
+          <div class="stat-row"><div><span>Andain</span><b>${p.heap_id ? `<a href="#/andains/${p.heap_id}">${esc(p.heap_code)}</a>` : 'En stock'}</b></div>
+            <div><span>Air / boîtier</span><b>${fmtTemp(p.last_ambient_temp)}</b></div>
+            <div><span>Dernière trame</span><b style="color:${on ? 'inherit' : 'var(--red)'}">${ago(p.last_seen_at)}</b></div>
+            <div><span>Batterie</span><b>${p.battery == null ? '—' : `${fmtNum(p.battery)} %`}</b></div>
+            <div><span>Signal</span><b>${p.rssi == null ? '—' : `${fmtNum(p.rssi)} dBm`}</b></div>
+            <div><span>Mesures</span><b>${d.measurement_count}</b></div></div>
+        </section>
+        <section class="card"><div class="card-h"><h2>7 derniers jours</h2></div><div class="card-b"><div class="chart" id="chart"></div></div></section>
+        <section class="card"><div class="card-h"><h2>Historique d'affectation</h2></div><div class="card-b">${d.assignments.length
+          ? `<div class="table-wrap"><table class="t"><thead><tr><th>Andain</th><th>Du</th><th>Au</th><th class="hide-sm">Motif</th></tr></thead><tbody>${d.assignments.map((a) => `<tr><td><a href="#/andains/${a.heap_id}">${esc(a.heap_code)}</a></td><td>${fmtDT(a.assigned_at)}</td><td>${a.unassigned_at ? fmtDT(a.unassigned_at) : '<span class="badge green">en place</span>'}</td><td class="hide-sm">${esc(a.reason)}${a.user_name ? ` <span class="muted">· ${esc(a.user_name)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+          : '<p class="muted">Jamais affectée.</p>'}</div></section>
+      </div>
+      <div class="stack">
+        <section class="card print-area"><div class="card-h"><h2>Étiquette QR</h2><button class="btn sm" id="print">${icon('print', 'sm')} Imprimer</button></div>
+          <div class="card-b"><div class="qr-label"><img alt="QR code de la sonde" src="${window.TerraPulseMock ? 'data:image/svg+xml,' + encodeURIComponent(fakeQr()) : `/api/v1/probes/${p.id}/qr.svg`}">
+            <div><b style="font-size:20px">${esc(p.label || p.hw_id)}</b><div class="mono" style="font-size:12px;margin-top:4px">${esc(p.hw_id)}</div>
+            <div style="font-size:12px;margin-top:8px;color:#555">Scannez pour réaffecter cette sonde à un andain.</div></div></div>
+            <p class="muted" style="font-size:12.5px;margin-top:10px">Collez l'étiquette sur le boîtier : l'appareil photo du téléphone ouvre directement l'écran de réaffectation. Une puce NFC programmée avec l'identifiant fonctionne aussi.</p></div></section>
+        ${p.notes ? `<section class="card card-b"><h3>Notes</h3><p style="margin-top:6px;white-space:pre-wrap">${esc(p.notes)}</p></section>` : ''}
+        ${can('admin') ? `<section class="card card-b"><button class="btn danger" id="del-probe">${icon('trash', 'sm')} Supprimer la sonde</button><p class="muted" style="font-size:12.5px;margin-top:8px">Impossible si des mesures existent : désactivez-la plutôt.</p></section>` : ''}
+      </div>
+    </div>`;
+    const to = nowS(), from = to - 7 * 86400;
+    let stop = null;
+    api.get(`/probes/${id}/measurements?from=${from}&to=${to}&max_points=800`).then((data) => {
+      stop = lineChart($('#chart'), { from, to, series: chartFromSeries(data), thresholds: thresholds(), height: 260 });
+    }).catch(fail);
+    $('#print').addEventListener('click', () => {
+      document.body.dataset.print = 'label';
+      window.print();
+      delete document.body.dataset.print;
+    });
+    const ep = $('#edit-probe');
+    if (ep) ep.addEventListener('click', () => probeForm(p, () => route()));
+    const mp = $('#move-probe');
+    if (mp) mp.addEventListener('click', () => assignModal(p.id, p.heap_id, () => route()));
+    const dp = $('#del-probe');
+    if (dp) dp.addEventListener('click', () => confirmBox('Supprimer la sonde', `Supprimer définitivement <b>${esc(p.label || p.hw_id)}</b> ?`, async () => {
+      await api.del(`/probes/${p.id}`);
+      toast('Sonde supprimée', 'ok');
+      location.hash = '#/sondes';
+    }, 'Supprimer'));
+    return () => stop && stop();
+  }
+
+  function fakeQr() {
+    let r = '';
+    let seed = 7;
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+      seed = (seed * 9301 + 49297) % 233280;
+      const finder = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
+      const on = finder ? (x % 6 === 0 || y % 6 === 0 || (x % 14 > 1 && x % 14 < 5 && y % 14 > 1 && y % 14 < 5)) : seed / 233280 > 0.5;
+      if (on) r += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 25 25"><rect x="-2" y="-2" width="25" height="25" fill="#fff"/><g fill="#1C221A">${r}</g></svg>`;
+  }
+
+  // ═════════════════════════════ Scanner (QR / NFC / saisie) ═════════════════════════════
+  async function viewScan(main, hwParam) {
+    let stream = null, timer = null, nfcAbort = null;
+    const stopAll = () => {
+      if (timer) clearInterval(timer);
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+      if (nfcAbort) nfcAbort.abort();
+      stream = null; timer = null; nfcAbort = null;
+    };
+    const extractId = (raw) => {
+      const s = String(raw || '').trim();
+      const m = s.match(/#\/scan\/([^?#\s]+)/);
+      return decodeURIComponent(m ? m[1] : s);
+    };
+
+    const showProbe = async (hw) => {
+      stopAll();
+      let probe;
+      try {
+        probe = await api.get(`/probes/lookup/${encodeURIComponent(hw)}`);
+      } catch (e) {
+        main.querySelector('#scan-result').innerHTML = `<div class="card card-b"><b>Sonde « ${esc(hw)} » inconnue.</b><p class="muted" style="margin-top:6px">Vérifiez l’identifiant ou créez la sonde depuis l’inventaire.</p></div>`;
+        return;
+      }
+      const heaps = (await api.get('/heaps')).filter((h) => h.phase !== 'termine');
+      let chosen = null;
+      main.innerHTML = `${pageHead('Réaffecter la sonde', { crumbs: [['#/scan', 'Scanner'], [null, probe.label || probe.hw_id]] })}
+        <div class="scan-box">
+          <div class="card probe-chip" style="padding:16px">${icon('probe', 'lg')}<div><div class="cell-title" style="font-size:18px">${esc(probe.label || probe.hw_id)}</div>
+            <div class="cell-sub mono">${esc(probe.hw_id)}</div><div class="cell-sub">Actuellement : <b>${esc(probe.heap_code || 'en stock')}</b> · ${ago(probe.last_seen_at)}</div></div>
+            <div class="vals"><b style="font-size:18px">${fmtTemp(probe.last_core_temp)}</b><div class="muted">air ${fmtTemp(probe.last_ambient_temp)}</div></div></div>
+          <h2>Nouvel andain</h2>
+          <div class="heap-pick">${heaps.map((h) => `<button type="button" data-h="${h.id}" class="${h.id === probe.heap_id ? 'current' : ''}" ${h.id === probe.heap_id ? 'disabled' : ''}>
+            <b>${esc(h.code)}</b><span class="muted" style="font-size:12.5px">${esc(PHASES[h.phase])}${h.core_max != null ? ` · ${fmtTemp(h.core_max)}` : ''}</span></button>`).join('')}</div>
+          <label class="check card card-b"><input type="checkbox" id="turning" checked> Consigner un retournement sur l'andain de destination</label>
+          <button class="btn primary xl" id="confirm" disabled>${icon('check')} Valider l'affectation</button>
+          ${probe.heap_id ? `<button class="btn" id="stock">${icon('x', 'sm')} Retirer et mettre en stock</button>` : ''}
+        </div>`;
+      $$('.heap-pick button', main).forEach((b) => b.addEventListener('click', () => {
+        chosen = Number(b.dataset.h);
+        $$('.heap-pick button', main).forEach((x) => x.classList.toggle('on', x === b));
+        const btn = $('#confirm');
+        btn.disabled = false;
+        btn.innerHTML = `${icon('check')} Affecter à ${esc(heaps.find((h) => h.id === chosen).code)}`;
+      }));
+      $('#confirm').addEventListener('click', async () => {
+        try {
+          const turning = $('#turning').checked;
+          await api.post(`/probes/${probe.id}/assign`, { heap_id: chosen, log_turning: turning, reason: turning ? 'Retournement (scan terrain)' : 'Réaffectation (scan terrain)' });
+          const code = heaps.find((h) => h.id === chosen).code;
+          main.innerHTML = `<div class="scan-box" style="text-align:center;padding-top:40px">
+            <div style="width:84px;height:84px;border-radius:50%;background:var(--forest-100);color:var(--forest);display:grid;place-items:center;margin:0 auto">${icon('check', 'lg')}</div>
+            <h1>Sonde affectée</h1><p class="muted">${esc(probe.label || probe.hw_id)} mesure désormais l'andain <b>${esc(code)}</b>. L'historique reste attaché à l'ancien andain.</p>
+            <a class="btn primary xl" href="#/scan">${icon('scan')} Scanner une autre sonde</a><a class="btn" href="#/andains/${chosen}">Voir l'andain ${esc(code)}</a></div>`;
+          if (navigator.vibrate) navigator.vibrate(80);
+        } catch (e) { fail(e); }
+      });
+      const sb = $('#stock');
+      if (sb) sb.addEventListener('click', async () => {
+        try {
+          await api.post(`/probes/${probe.id}/unassign`, { reason: 'mise en stock (scan terrain)' });
+          toast('Sonde mise en stock', 'ok');
+          location.hash = '#/scan';
+        } catch (e) { fail(e); }
+      });
+    };
+
+    if (hwParam) {
+      main.innerHTML = `${pageHead('Scanner')}<div id="scan-result"></div>`;
+      await showProbe(extractId(hwParam));
+      return stopAll;
+    }
+
+    const hasCam = 'BarcodeDetector' in window && navigator.mediaDevices;
+    const hasNfc = 'NDEFReader' in window;
+    main.innerHTML = `${pageHead('Scanner une sonde', { sub: 'Retournement sur le terrain : scannez la sonde, choisissez l’andain, c’est fait.' })}
+      <div class="scan-box">
+        <div class="scan-video" id="cam">${hasCam ? '' : `<div class="empty" style="color:#ddd;height:100%;align-content:center">${icon('camera', 'lg')}<p>Ouvrez l’appareil photo du téléphone et visez l’étiquette QR de la sonde : le lien ouvre directement cet écran.</p></div>`}</div>
+        <div class="row wrap">${hasCam ? `<button class="btn primary xl" style="flex:1" id="start-cam">${icon('camera')} Activer la caméra</button>` : ''}
+          ${hasNfc ? `<button class="btn xl" style="flex:1" id="start-nfc">${icon('nfc')} Lire une puce NFC</button>` : ''}</div>
+        <form class="card card-b form" id="manual"><label class="lbl">Saisie manuelle</label>
+          <div class="row"><input name="hw" placeholder="Identifiant ou libellé (ex. SND-03)" autocapitalize="characters" required><button class="btn primary">${icon('arrow', 'sm')}</button></div></form>
+        <div id="scan-result"></div>
+      </div>`;
+    $('#manual').addEventListener('submit', (e) => {
+      e.preventDefault();
+      showProbe(extractId(new FormData(e.target).get('hw')));
+    });
+    const cb = $('#start-cam');
+    if (cb) cb.addEventListener('click', async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const cam = $('#cam');
+        cam.innerHTML = '<video playsinline muted></video><div class="frame"></div>';
+        const video = $('video', cam);
+        video.srcObject = stream;
+        await video.play();
+        cb.hidden = true;
+        const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+        timer = setInterval(async () => {
+          try {
+            const codes = await detector.detect(video);
+            if (codes.length) showProbe(extractId(codes[0].rawValue));
+          } catch (e) { /* image suivante */ }
+        }, 350);
+      } catch (e) {
+        toast('Caméra indisponible : autorisez son accès ou utilisez la saisie manuelle', 'error');
+      }
+    });
+    const nb = $('#start-nfc');
+    if (nb) nb.addEventListener('click', async () => {
+      try {
+        const reader = new window.NDEFReader();
+        nfcAbort = new AbortController();
+        await reader.scan({ signal: nfcAbort.signal });
+        toast('Approchez le téléphone de la puce NFC de la sonde');
+        reader.onreading = (ev) => {
+          let id = ev.serialNumber;
+          for (const rec of ev.message.records) {
+            if (rec.recordType === 'text' || rec.recordType === 'url') id = new TextDecoder(rec.encoding || 'utf-8').decode(rec.data);
+          }
+          showProbe(extractId(id));
+        };
+      } catch (e) {
+        toast(`NFC indisponible : ${e.message}`, 'error');
+      }
+    });
+    return stopAll;
+  }
+
+  // ═════════════════════════════ Alarmes ═════════════════════════════
+  async function viewAlerts(main) {
+    const filter = (location.hash.match(/status=(\w+)/) || [])[1] || 'active';
+    const list = await api.get(`/alerts?status=${filter}&limit=300`);
+    const tabs = [['active', 'En cours'], ['unacknowledged', 'Non acquittées'], ['resolved', 'Résolues'], ['all', 'Toutes']];
+    main.innerHTML = `${pageHead('Alarmes', { sub: 'Surchauffe, chute de température, silence radio, batterie : chaque événement est horodaté et tracé.' })}
+      <div class="tabs">${tabs.map(([k, l]) => `<a href="#/alertes?status=${k}" class="${k === filter ? 'on' : ''}">${l}</a>`).join('')}</div>
+      <div class="card card-b">${list.length ? list.map((a) => alertRow(a)).join('') : `<div class="empty">${icon('shield', 'lg')}<h3>Aucune alarme</h3><p>Rien à signaler dans cette catégorie.</p></div>`}</div>`;
+    bindAlertActions(main, () => route());
+    const timer = setInterval(() => !$('#modal').open && route(), 45000);
+    return () => clearInterval(timer);
+  }
+
+  async function viewAlert(main, id) {
+    const { alert: a, events } = await api.get(`/alerts/${id}`);
+    const ACTIONS = {
+      triggered: ['Déclenchement', 'bad'], notified: ['Notification envoyée', ''], renotified: ['Relance envoyée', 'warn'],
+      notify_failed: ['Échec de notification', 'bad'], acknowledged: ['Acquittement', ''], resolved: ['Retour à la normale', 'info'], comment: ['Commentaire', 'info'],
+    };
+    main.innerHTML = `${pageHead(`Alarme n°${a.id}`, { crumbs: [['#/alertes', 'Alarmes'], [null, `n°${a.id}`]] })}
+      <div class="grid dash">
+        <div class="stack">
+          <section class="card card-b" style="display:grid;gap:14px">
+            <div class="row" style="align-items:flex-start"><div class="alert-sev ${a.severity}">${sevIcon(a.severity)}</div><div><h2 style="font-size:18px">${esc(a.message)}</h2>
+              <div class="row wrap" style="margin-top:8px;gap:6px"><span class="badge ${SEV_BADGE[a.severity]}">${SEV[a.severity]}</span>
+              ${a.resolved_at ? '<span class="badge">Résolue</span>' : '<span class="badge red"><span class="dot pulse"></span>En cours</span>'}
+              ${a.acknowledged_at ? `<span class="badge green">${icon('check', 'sm')} Acquittée</span>` : ''}</div></div></div>
+            <dl class="kv"><dt>Andain</dt><dd>${a.heap_id ? `<a href="#/andains/${a.heap_id}">${esc(a.heap_code)}</a>` : '—'}</dd>
+              <dt>Sonde</dt><dd>${a.probe_id ? `<a href="#/sondes/${a.probe_id}">${esc(a.probe_label)}</a>` : '—'}</dd>
+              <dt>Valeur</dt><dd>${a.value == null ? '—' : a.kind === 'no_data' ? `${fmtNum(a.value)} min` : a.kind === 'battery_low' ? `${fmtNum(a.value)} %` : fmtTemp(a.value)}</dd>
+              <dt>Déclenchée</dt><dd>${fmtDT(a.triggered_at)}</dd><dt>Résolue</dt><dd>${fmtDT(a.resolved_at)}</dd>
+              <dt>Acquittée</dt><dd>${a.acknowledged_at ? `${fmtDT(a.acknowledged_at)} par ${esc(a.ack_by_name || '—')}${a.ack_comment ? ` — « ${esc(a.ack_comment)} »` : ''}` : '—'}</dd>
+              <dt>Notifications</dt><dd>${a.notify_count} envoi(s)</dd></dl>
+            ${can('operator') ? `<form class="form" id="act">${field(a.acknowledged_at ? 'Ajouter un commentaire' : 'Commentaire d’acquittement', '<textarea name="comment" placeholder="Action engagée sur le terrain…"></textarea>')}
+              <div class="row">${!a.acknowledged_at && !a.resolved_at ? `<button class="btn primary" data-do="ack">${icon('check', 'sm')} Acquitter</button>` : ''}<button class="btn" data-do="comment">${icon('message', 'sm')} Commenter</button></div></form>` : ''}
+          </section>
+        </div>
+        <section class="card"><div class="card-h"><h2>Journal d'audit</h2><span class="sub">en ajout seul</span></div><div class="card-b">
+          <ul class="timeline">${events.map((e) => {
+            const [label, cls] = ACTIONS[e.action] || [e.action, ''];
+            return `<li class="${cls}"><div class="t-h">${label}${e.channel_name ? ` · ${esc(e.channel_name)}` : ''}</div><div class="t-s">${fmtDT(e.at)}${e.user_name ? ` · ${esc(e.user_name)}` : ''}</div>${e.detail ? `<div style="font-size:13.5px;margin-top:2px">${esc(e.detail)}</div>` : ''}</li>`;
+          }).join('')}</ul></div></section>
+      </div>`;
+    const form = $('#act');
+    if (form) $$('[data-do]', form).forEach((b) => b.addEventListener('click', async (ev) => {
+      ev.preventDefault();
+      const comment = form.comment.value;
+      try {
+        if (b.dataset.do === 'ack') await api.post(`/alerts/${a.id}/ack`, { comment });
+        else await api.post(`/alerts/${a.id}/comment`, { comment });
+        toast(b.dataset.do === 'ack' ? 'Alarme acquittée' : 'Commentaire ajouté', 'ok');
+        updateAlertBadge();
+        route();
+      } catch (e) { fail(e); }
+    }));
+  }
+
+  // ═════════════════════════════ Registres & exports ═════════════════════════════
+  async function viewReports(main) {
+    const heaps = await api.get('/heaps?include_closed=1');
+    const to = nowS();
+    main.innerHTML = `${pageHead('Registres & exports', { sub: 'Documents de traçabilité pour l’inspection des installations classées et le suivi HACCP.' })}
+      <div class="grid cols-2">
+        <section class="card"><div class="card-h"><div><h2>Registre d'un andain</h2><span class="sub">Verdict d'hygiénisation, courbe, relevé journalier, interventions, alarmes</span></div></div>
+          <form class="card-b form" id="f-heap">
+            ${field('Andain', `<select name="heap">${options(heaps.map((h) => [h.id, `${h.code} — ${PHASES[h.phase]}${h.name ? ` — ${h.name}` : ''}`]))}</select>`)}
+            <div class="form-grid">${field('Du', '<input type="date" name="from">', 'Vide = date de constitution')}${field('Au', `<input type="date" name="to" value="${dateInput(to)}">`)}</div>
+            <div class="row wrap"><button class="btn primary" data-k="pdf">${icon('file', 'sm')} Registre PDF</button><button class="btn" data-k="csv">${icon('download', 'sm')} Mesures CSV (Excel)</button><button class="btn ghost" data-k="csv-std">CSV standard</button></div>
+          </form></section>
+        <section class="card"><div class="card-h"><div><h2>Registre du site</h2><span class="sub">Tous les andains actifs sur la période</span></div></div>
+          <form class="card-b form" id="f-site">
+            <div class="form-grid">${field('Du', `<input type="date" name="from" value="${dateInput(to - 30 * 86400)}">`)}${field('Au', `<input type="date" name="to" value="${dateInput(to)}">`)}</div>
+            <div class="row wrap"><button class="btn primary" data-k="pdf">${icon('file', 'sm')} Registre PDF du site</button><button class="btn" data-k="csv">${icon('download', 'sm')} Toutes les mesures (CSV)</button></div>
+          </form></section>
+        <section class="card card-b" style="grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center">
+          <div style="width:180px" class="hide-sm">${WINDROW()}</div>
+          <div class="stack" style="gap:8px"><h2>Comment l'hygiénisation est-elle vérifiée ?</h2>
+            <p>Pour chaque barème actif (${state.schemes.filter((s) => s.enabled).map((s) => esc(s.name)).join(' ; ') || 'aucun'}), TerraPulse recherche la plus longue période pendant laquelle <b>toutes</b> les mesures cœur de l'andain restent au-dessus du seuil, sans interruption de transmission supérieure à la tolérance du barème. Aucune valeur n'est extrapolée.</p>
+            <p class="muted" style="font-size:13px">Les barèmes se règlent dans Réglages › Barèmes. Vérifiez qu'ils correspondent à l'arrêté préfectoral et aux matières traitées sur votre site (déchets verts, biodéchets, sous-produits animaux…).</p></div>
+        </section>
+      </div>`;
+    const day = (v, end) => (v ? Math.floor(new Date(`${v}T${end ? '23:59:59' : '00:00:00'}`).getTime() / 1000) : null);
+    $$('#f-heap button', main).forEach((b) => b.addEventListener('click', (e) => {
+      e.preventDefault();
+      const f = $('#f-heap');
+      const q = new URLSearchParams();
+      const from = day(f.from.value, false), to2 = day(f.to.value, true);
+      if (from) q.set('from', from);
+      if (to2) q.set('to', to2);
+      if (b.dataset.k === 'csv-std') q.set('dialect', 'standard');
+      const kind = b.dataset.k === 'pdf' ? 'registre.pdf' : 'measurements.csv';
+      download(`/exports/heaps/${f.heap.value}/${kind}?${q}`);
+    }));
+    $$('#f-site button', main).forEach((b) => b.addEventListener('click', (e) => {
+      e.preventDefault();
+      const f = $('#f-site');
+      const q = new URLSearchParams();
+      const from = day(f.from.value, false), to2 = day(f.to.value, true);
+      if (from) q.set('from', from);
+      if (to2) q.set('to', to2);
+      download(`/exports/${b.dataset.k === 'pdf' ? 'registre.pdf' : 'measurements.csv'}?${q}`);
+    }));
+  }
+
+  // ═════════════════════════════ Réglages ═════════════════════════════
+  const CHANNEL_KINDS = { whatsapp: 'WhatsApp', signal: 'Signal', telegram: 'Telegram', email: 'E-mail (SMTP)', webhook: 'Webhook HTTP' };
+  const CHANNEL_FIELDS = {
+    whatsapp: [
+      { k: 'provider', l: 'Passerelle', type: 'select', opts: [['twilio', 'Twilio (API WhatsApp Business)'], ['matrix', 'Pont Matrix (mautrix-whatsapp)']] },
+      { k: 'account_sid', l: 'Account SID Twilio', when: (c) => c.provider !== 'matrix', ph: 'AC…' },
+      { k: 'auth_token', l: 'Auth token Twilio', secret: true, when: (c) => c.provider !== 'matrix' },
+      { k: 'from', l: 'Numéro WhatsApp expéditeur', when: (c) => c.provider !== 'matrix', ph: '+14155238886' },
+      { k: 'to', l: 'Destinataires', type: 'list', when: (c) => c.provider !== 'matrix', ph: '+33612345678, +33698765432' },
+      { k: 'content_sid', l: 'Modèle approuvé (Content SID, optionnel)', when: (c) => c.provider !== 'matrix', ph: 'HX…', hint: 'Requis par WhatsApp hors de la fenêtre de 24 h : {{1}} = titre, {{2}} = message.' },
+      { k: 'homeserver', l: 'Serveur Matrix', when: (c) => c.provider === 'matrix', ph: 'https://matrix.exemple.fr' },
+      { k: 'access_token', l: 'Jeton d’accès du compte bot', secret: true, when: (c) => c.provider === 'matrix' },
+      { k: 'room_id', l: 'Identifiant du salon ponté', when: (c) => c.provider === 'matrix', ph: '!abcdef:exemple.fr' },
+    ],
+    signal: [
+      { k: 'api_url', l: 'URL de signal-cli-rest-api', ph: 'http://signal-cli:8080' },
+      { k: 'number', l: 'Numéro Signal enregistré', ph: '+33600000000' },
+      { k: 'recipients', l: 'Destinataires (numéros ou groupes)', type: 'list', ph: '+33612345678, group.Q29tcG9zdA==' },
+    ],
+    telegram: [
+      { k: 'bot_token', l: 'Jeton du bot (@BotFather)', secret: true, ph: '123456:ABC…' },
+      { k: 'chat_ids', l: 'Identifiants de conversation', type: 'list', ph: '-1001234567890' },
+    ],
+    email: [
+      { k: 'host', l: 'Serveur SMTP', ph: 'smtp.exemple.fr' },
+      { k: 'security', l: 'Chiffrement', type: 'select', opts: [['starttls', 'STARTTLS (587)'], ['tls', 'TLS implicite (465)'], ['none', 'Aucun (relais local, 25)']] },
+      { k: 'port', l: 'Port (optionnel)', ph: '587' },
+      { k: 'username', l: 'Utilisateur' },
+      { k: 'password', l: 'Mot de passe', secret: true },
+      { k: 'from', l: 'Expéditeur', ph: 'TerraPulse <alertes@exemple.fr>' },
+      { k: 'to', l: 'Destinataires', type: 'list', ph: 'exploitant@exemple.fr' },
+    ],
+    webhook: [
+      { k: 'url', l: 'URL', ph: 'https://exemple.fr/hooks/compost' },
+      { k: 'method', l: 'Méthode', type: 'select', opts: [['POST', 'POST'], ['PUT', 'PUT']] },
+      { k: 'headers', l: 'En-têtes (un par ligne)', type: 'headers', ph: 'Authorization: Bearer …' },
+    ],
+  };
+
+  async function viewSettings(main, tab) {
+    const admin = can('admin');
+    const tabs = admin
+      ? [['site', 'Site'], ['regles', 'Règles d’alarme'], ['notifications', 'Notifications'], ['baremes', 'Barèmes'], ['comptes', 'Comptes'], ['integrations', 'Intégrations'], ['audit', 'Journal d’audit'], ['compte', 'Mon compte']]
+      : [['compte', 'Mon compte'], ['regles', 'Règles d’alarme']];
+    tab = tab && tabs.some((t) => t[0] === tab) ? tab : tabs[0][0];
+    main.innerHTML = `${pageHead('Réglages')}<div class="tabs">${tabs.map(([k, l]) => `<a href="#/reglages/${k}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div><div id="tab"></div>`;
+    const el = $('#tab');
+    const reload = () => route();
+    const views = { site: tabSite, regles: tabRules, notifications: tabChannels, baremes: tabSchemes, comptes: tabUsers, integrations: tabIntegration, audit: tabAudit, compte: tabAccount };
+    await views[tab](el, reload, admin);
+  }
+
+  async function tabSite(el) {
+    const s = await api.get('/site');
+    el.innerHTML = `<section class="card" style="max-width:720px"><form class="card-b form" id="f">
+      ${field('Nom de la plateforme', `<input name="name" value="${esc(s.name)}" maxlength="120">`)}
+      <div class="form-grid">${field('Largeur du plan (m)', `<input name="width_m" type="number" min="10" max="5000" value="${s.width_m}">`)}${field('Hauteur du plan (m)', `<input name="height_m" type="number" min="10" max="5000" value="${s.height_m}">`)}</div>
+      <dl class="kv"><dt>Fuseau horaire</dt><dd>${esc(s.timezone)} <span class="muted">(CP_TIMEZONE)</span></dd><dt>URL publique</dt><dd>${esc(s.public_url)} <span class="muted">(CP_PUBLIC_URL)</span></dd><dt>Version</dt><dd>${esc(s.version)}</dd></dl>
+      <div><button class="btn primary">${icon('check', 'sm')} Enregistrer</button></div></form></section>`;
+    $('#f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const d = formData(e.target);
+        await api.put('/site', d);
+        state.site = { ...state.site, ...d };
+        toast('Réglages du site enregistrés', 'ok');
+      } catch (err) { fail(err); }
+    });
+  }
+
+  async function tabRules(el, reload, admin) {
+    const rules = await api.get('/rules');
+    state.rules = rules;
+    el.innerHTML = `<div class="card"><div class="table-wrap"><table class="t"><thead><tr><th>Règle</th><th>Condition</th><th class="num">Délai</th><th>Niveau</th><th class="hide-sm">Phases</th><th>Active</th>${admin ? '<th></th>' : ''}</tr></thead><tbody>
+      ${rules.map((r) => `<tr><td class="cell-title">${esc(r.name)}</td><td>${RULE_KINDS[r.kind]} <b>${fmtNum(r.threshold, r.threshold % 1 ? 1 : 0)} ${RULE_UNIT[r.kind]}</b></td>
+        <td class="num">${r.delay_minutes ? `${r.delay_minutes} min` : '—'}</td><td><span class="badge ${SEV_BADGE[r.severity]}">${SEV[r.severity]}</span></td>
+        <td class="hide-sm">${esc(r.phases ? r.phases.split(',').map((p) => PHASES[p.trim()] || p).join(', ') : 'Toutes')}</td>
+        <td>${r.enabled ? '<span class="badge green">Oui</span>' : '<span class="badge">Non</span>'}</td>
+        ${admin ? `<td class="num"><button class="btn sm" data-edit="${r.id}">${icon('edit', 'sm')}</button></td>` : ''}</tr>`).join('')}</tbody></table></div></div>
+      <p class="muted" style="margin-top:12px;font-size:13px">Les alarmes de température ne concernent que les andains dans les phases indiquées. L'hystérésis évite les alarmes répétées autour du seuil ; les alarmes critiques non acquittées sont relancées périodiquement (CP_RENOTIFY_MINUTES).</p>`;
+    $$('[data-edit]', el).forEach((b) => b.addEventListener('click', () => {
+      const r = rules.find((x) => x.id === Number(b.dataset.edit));
+      const phases = r.phases.split(',').map((p) => p.trim()).filter(Boolean);
+      modal('Modifier la règle', `<div class="form-grid">
+        ${field('Nom', `<input name="name" value="${esc(r.name)}">`, '', 'full')}
+        ${field(`${RULE_KINDS[r.kind]} (${RULE_UNIT[r.kind]})`, `<input name="threshold" type="number" step="0.5" value="${r.threshold}">`)}
+        ${field('Délai de confirmation (min)', `<input name="delay_minutes" type="number" min="0" value="${r.delay_minutes}">`, 'Condition maintenue avant déclenchement')}
+        ${field('Hystérésis', `<input name="hysteresis" type="number" step="0.5" min="0" value="${r.hysteresis}">`, 'Écart de retour à la normale')}
+        ${field('Niveau', `<select name="severity">${options(Object.entries(SEV), r.severity)}</select>`)}
+        <div class="field full"><span class="lbl">Phases concernées (aucune = toutes)</span><div class="row wrap">${Object.entries(PHASES).filter(([k]) => k !== 'termine').map(([k, l]) => `<label class="check"><input type="checkbox" name="ph_${k}" ${phases.includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}</div></div>
+        <label class="check full"><input type="checkbox" name="enabled" ${r.enabled ? 'checked' : ''}> Règle active</label></div>`, {
+        onSubmit: async (d) => {
+          const ph = Object.keys(PHASES).filter((k) => d[`ph_${k}`]).join(',');
+          await api.put(`/rules/${r.id}`, { name: d.name, threshold: d.threshold, delay_minutes: d.delay_minutes || 0, hysteresis: d.hysteresis || 0, severity: d.severity, phases: ph, enabled: d.enabled });
+          toast('Règle enregistrée', 'ok');
+          reload();
+        },
+      });
+    }));
+  }
+
+  function channelForm(ch, reload) {
+    const c = ch ? { ...ch, config: { ...ch.config } } : { kind: 'telegram', name: '', config: {}, min_severity: 'warning', notify_resolved: false, enabled: true };
+    const fieldsHtml = () => (CHANNEL_FIELDS[c.kind] || []).filter((f) => !f.when || f.when(c.config)).map((f) => {
+      const v = c.config[f.k];
+      if (f.type === 'select') return field(f.l, `<select name="cfg_${f.k}" data-live>${options(f.opts, v || f.opts[0][0])}</select>`);
+      if (f.type === 'list') return field(f.l, `<textarea name="cfg_${f.k}" rows="2" placeholder="${esc(f.ph || '')}">${esc(Array.isArray(v) ? v.join(', ') : v || '')}</textarea>`, 'Séparés par des virgules ou des retours à la ligne', 'full');
+      if (f.type === 'headers') return field(f.l, `<textarea name="cfg_${f.k}" rows="3" placeholder="${esc(f.ph || '')}">${esc(Object.entries(v || {}).map(([k, x]) => `${k}: ${x}`).join('\n'))}</textarea>`, '', 'full');
+      return field(f.l, `<input name="cfg_${f.k}" ${f.secret ? 'type="password" autocomplete="new-password"' : ''} value="${esc(v ?? '')}" placeholder="${esc(f.ph || '')}">`, f.hint || (f.secret && v ? 'Laisser tel quel pour conserver la valeur enregistrée' : ''));
+    }).join('');
+    const read = (form) => {
+      const d = formData(form);
+      c.kind = d.kind || c.kind;
+      c.name = d.name;
+      c.min_severity = d.min_severity;
+      c.notify_resolved = d.notify_resolved;
+      c.enabled = d.enabled;
+      const cfg = {};
+      for (const f of CHANNEL_FIELDS[c.kind] || []) {
+        const raw = d[`cfg_${f.k}`];
+        if (raw === undefined) { if (c.config[f.k] !== undefined) cfg[f.k] = c.config[f.k]; continue; }
+        if (f.type === 'list') cfg[f.k] = raw.split(/[,;\n]/).map((s) => s.trim()).filter(Boolean);
+        else if (f.type === 'headers') cfg[f.k] = Object.fromEntries(raw.split('\n').map((l) => l.split(/:(.*)/s).map((s) => (s || '').trim())).filter(([k]) => k));
+        else cfg[f.k] = raw;
+      }
+      c.config = cfg;
+    };
+    const body = () => `<div class="form-grid">
+      ${field('Type', ch ? `<input value="${esc(CHANNEL_KINDS[c.kind])}" readonly><input type="hidden" name="kind" value="${c.kind}">` : `<select name="kind" data-live>${options(Object.entries(CHANNEL_KINDS), c.kind)}</select>`)}
+      ${field('Nom', `<input name="name" required value="${esc(c.name)}" placeholder="Astreinte plateforme">`)}
+      ${fieldsHtml()}
+      ${field('Niveau minimal', `<select name="min_severity">${options(Object.entries(SEV), c.min_severity)}</select>`)}
+      <div class="field" style="align-content:end;gap:10px"><label class="check"><input type="checkbox" name="notify_resolved" ${c.notify_resolved ? 'checked' : ''}> Prévenir aussi du retour à la normale</label>
+        <label class="check"><input type="checkbox" name="enabled" ${c.enabled ? 'checked' : ''}> Canal actif</label></div></div>`;
+    const dlg = modal(ch ? `Canal « ${ch.name} »` : 'Nouveau canal de notification', body(), {
+      wide: true,
+      onSubmit: async (d, form) => {
+        read(form);
+        const payload = { kind: c.kind, name: c.name, config: c.config, min_severity: c.min_severity, notify_resolved: c.notify_resolved, enabled: c.enabled };
+        if (ch) await api.put(`/channels/${ch.id}`, payload); else await api.post('/channels', payload);
+        toast('Canal enregistré', 'ok');
+        reload();
+      },
+    });
+    const rebind = () => $$('[data-live]', dlg).forEach((s) => s.addEventListener('change', () => {
+      const form = $('form', dlg);
+      read(form);
+      $('.modal-b', dlg).innerHTML = body();
+      rebind();
+    }));
+    rebind();
+  }
+
+  async function tabChannels(el, reload) {
+    const list = await api.get('/channels');
+    el.innerHTML = `<div class="row" style="margin-bottom:14px"><p class="muted">Chaque alarme est envoyée sur tous les canaux actifs dont le niveau minimal est atteint, avec trois tentatives.</p><span class="spacer"></span>
+      <button class="btn primary" id="new-ch">${icon('plus', 'sm')} Ajouter un canal</button></div>
+      <div class="grid cols-2">${list.length ? list.map((c) => `<section class="card card-b" style="display:grid;gap:10px">
+        <div class="row"><span class="kpi-ic" style="width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--forest-100);color:var(--forest)">${icon(c.kind === 'email' ? 'message' : c.kind === 'webhook' ? 'send' : 'bell')}</span>
+          <div><div class="cell-title">${esc(c.name)}</div><div class="cell-sub">${CHANNEL_KINDS[c.kind]}${c.kind === 'whatsapp' ? ` · ${c.config.provider === 'matrix' ? 'Matrix' : 'Twilio'}` : ''}</div></div><span class="spacer"></span>
+          ${c.enabled ? '<span class="badge green">Actif</span>' : '<span class="badge">Inactif</span>'}</div>
+        <div class="muted" style="font-size:13px">À partir du niveau <b>${SEV[c.min_severity]}</b>${c.notify_resolved ? ' · retours à la normale inclus' : ''}</div>
+        <div class="row"><button class="btn sm" data-test="${c.id}">${icon('send', 'sm')} Tester</button><button class="btn sm" data-edit="${c.id}">${icon('edit', 'sm')} Modifier</button><span class="spacer"></span><button class="btn sm ghost" data-del="${c.id}" title="Supprimer">${icon('trash', 'sm')}</button></div>
+      </section>`).join('') : `<div class="card" style="grid-column:1/-1">${empty(icon('bell', 'lg'), 'Aucun canal configuré', 'Ajoutez WhatsApp, Signal, Telegram, un e-mail ou un webhook pour recevoir les alarmes hors de l’interface.')}</div>`}</div>`;
+    $('#new-ch').addEventListener('click', () => channelForm(null, reload));
+    $$('[data-edit]', el).forEach((b) => b.addEventListener('click', () => channelForm(list.find((c) => c.id === Number(b.dataset.edit)), reload)));
+    $$('[data-test]', el).forEach((b) => b.addEventListener('click', async () => {
+      b.disabled = true;
+      try {
+        const r = await api.post(`/channels/${b.dataset.test}/test`);
+        if (r.ok) toast(`Message de test envoyé (${r.detail})`, 'ok'); else toast(`Échec : ${r.error}`, 'error');
+      } catch (e) { fail(e); } finally { b.disabled = false; }
+    }));
+    $$('[data-del]', el).forEach((b) => b.addEventListener('click', () => confirmBox('Supprimer le canal', 'Les envois passés restent tracés dans le journal des alarmes.', async () => {
+      await api.del(`/channels/${b.dataset.del}`);
+      toast('Canal supprimé', 'ok');
+      reload();
+    }, 'Supprimer')));
+  }
+
+  async function tabSchemes(el, reload) {
+    const list = await api.get('/hygiene-schemes');
+    state.schemes = list;
+    const form = (s) => modal(s ? 'Modifier le barème' : 'Nouveau barème', `<div class="form-grid">
+      ${field('Nom', `<input name="name" required value="${esc(s?.name || '')}" placeholder="Plateau 60 °C pendant 4 jours">`, '', 'full')}
+      ${field('Température minimale (°C)', `<input name="min_temp" type="number" step="0.5" value="${s?.min_temp ?? 55}">`)}
+      ${field('Durée (heures)', `<input name="duration_hours" type="number" step="0.5" value="${s?.duration_hours ?? 72}">`)}
+      ${field('Trou de données toléré (min)', `<input name="max_gap_minutes" type="number" value="${s?.max_gap_minutes ?? 180}">`, 'Au-delà, le plateau est considéré comme rompu')}
+      <label class="check" style="align-self:end"><input type="checkbox" name="enabled" ${!s || s.enabled ? 'checked' : ''}> Barème actif</label></div>`, {
+      onSubmit: async (d) => {
+        if (s) await api.put(`/hygiene-schemes/${s.id}`, d); else await api.post('/hygiene-schemes', d);
+        toast('Barème enregistré', 'ok');
+        reload();
+      },
+    });
+    el.innerHTML = `<div class="row" style="margin-bottom:14px"><p class="muted">Barèmes temps/température utilisés pour valider l'hygiénisation des andains.</p><span class="spacer"></span><button class="btn primary" id="new-s">${icon('plus', 'sm')} Nouveau barème</button></div>
+      <div class="card"><div class="table-wrap"><table class="t"><thead><tr><th>Barème</th><th class="num">Seuil</th><th class="num">Durée</th><th class="num">Trou toléré</th><th>Actif</th><th></th></tr></thead><tbody>
+      ${list.map((s) => `<tr><td class="cell-title">${esc(s.name)}</td><td class="num">${fmtTemp(s.min_temp, 0)}</td><td class="num">${duration(s.duration_hours * 3600)}</td><td class="num">${s.max_gap_minutes} min</td>
+        <td>${s.enabled ? '<span class="badge green">Oui</span>' : '<span class="badge">Non</span>'}</td>
+        <td class="num"><button class="btn sm" data-edit="${s.id}">${icon('edit', 'sm')}</button> <button class="btn sm ghost" data-del="${s.id}">${icon('trash', 'sm')}</button></td></tr>`).join('')}</tbody></table></div></div>`;
+    $('#new-s').addEventListener('click', () => form(null));
+    $$('[data-edit]', el).forEach((b) => b.addEventListener('click', () => form(list.find((s) => s.id === Number(b.dataset.edit)))));
+    $$('[data-del]', el).forEach((b) => b.addEventListener('click', () => confirmBox('Supprimer le barème', 'Les andains qui l’exigeaient repasseront sur « n’importe quel barème actif ».', async () => {
+      await api.del(`/hygiene-schemes/${b.dataset.del}`);
+      reload();
+    }, 'Supprimer')));
+  }
+
+  async function tabUsers(el, reload) {
+    const users = await api.get('/users');
+    const ROLES = { admin: 'Administrateur', operator: 'Opérateur', viewer: 'Lecture seule' };
+    const form = (u) => modal(u ? `Modifier ${u.display_name}` : 'Nouveau compte', `<div class="form-grid">
+      ${field('Identifiant', `<input name="username" ${u ? `value="${esc(u.username)}" readonly` : 'required'} autocapitalize="none">`)}
+      ${field('Nom affiché', `<input name="display_name" required value="${esc(u?.display_name || '')}">`)}
+      ${field('Rôle', `<select name="role">${options(Object.entries(ROLES), u?.role || 'operator')}</select>`, 'Opérateur : andains, sondes, acquittements. Lecture seule : consultation et exports.')}
+      ${field('Téléphone', `<input name="phone" value="${esc(u?.phone || '')}" placeholder="+33…">`)}
+      ${field('E-mail', `<input name="email" type="email" value="${esc(u?.email || '')}">`)}
+      ${field(u ? 'Nouveau mot de passe (optionnel)' : 'Mot de passe', `<input name="password" type="password" minlength="10" ${u ? '' : 'required'} autocomplete="new-password">`, '10 caractères minimum')}
+      <label class="check full"><input type="checkbox" name="active" ${!u || u.active ? 'checked' : ''}> Compte actif</label></div>`, {
+      onSubmit: async (d) => {
+        if (u) await api.put(`/users/${u.id}`, d); else await api.post('/users', d);
+        toast('Compte enregistré', 'ok');
+        reload();
+      },
+    });
+    el.innerHTML = `<div class="row" style="margin-bottom:14px"><span class="spacer"></span><button class="btn primary" id="new-u">${icon('plus', 'sm')} Nouveau compte</button></div>
+      <div class="card"><div class="table-wrap"><table class="t"><thead><tr><th>Nom</th><th>Identifiant</th><th>Rôle</th><th class="hide-sm">Contact</th><th>État</th><th></th></tr></thead><tbody>
+      ${users.map((u) => `<tr><td><div class="row"><span class="avatar">${esc(initials(u.display_name))}</span><span class="cell-title">${esc(u.display_name)}</span></div></td><td class="mono">${esc(u.username)}</td>
+        <td>${ROLES[u.role]}</td><td class="hide-sm cell-sub">${esc([u.phone, u.email].filter(Boolean).join(' · ') || '—')}</td>
+        <td>${u.active ? '<span class="badge green">Actif</span>' : '<span class="badge">Désactivé</span>'}</td>
+        <td class="num"><button class="btn sm" data-edit="${u.id}">${icon('edit', 'sm')}</button></td></tr>`).join('')}</tbody></table></div></div>`;
+    $('#new-u').addEventListener('click', () => form(null));
+    $$('[data-edit]', el).forEach((b) => b.addEventListener('click', () => form(users.find((u) => u.id === Number(b.dataset.edit)))));
+  }
+
+  async function tabIntegration(el, reload) {
+    const i = await api.get('/integration');
+    const ex = `curl -X POST ${i.endpoints.generic} \\
+  -H "X-Api-Key: ${i.ingest_token}" -H "Content-Type: application/json" \\
+  -d '{"probe":"70B3D57ED0001234","core_temp":62.4,"ambient_temp":11.8,"battery":87}'`;
+    el.innerHTML = `<div class="grid cols-2">
+      <section class="card card-b stack" style="gap:12px"><h2>${icon('key')} Jeton d'ingestion</h2>
+        <div class="copy-field"><input readonly value="${esc(i.ingest_token)}" id="tok"><button class="btn icon" data-copy="#tok" title="Copier">${icon('copy', 'sm')}</button></div>
+        <p class="muted" style="font-size:13px">À transmettre dans l'en-tête <code>X-Api-Key</code>, en <code>Authorization: Bearer</code> ou en paramètre <code>?token=</code>.${i.auto_register_probes ? ' Les sondes inconnues sont enregistrées automatiquement à leur première trame.' : ''}</p>
+        ${i.token_from_env ? '<p class="muted">Jeton imposé par CP_INGEST_TOKEN.</p>' : `<div><button class="btn danger" id="rotate">${icon('cycle', 'sm')} Renouveler le jeton</button></div>`}</section>
+      <section class="card card-b stack" style="gap:10px"><h2>${icon('layers')} Points d'entrée</h2>
+        <dl class="kv"><dt>JSON générique</dt><dd class="mono">${esc(i.endpoints.generic)}</dd><dt>The Things Stack</dt><dd class="mono">${esc(i.endpoints.ttn)}</dd>
+          <dt>ChirpStack v4</dt><dd class="mono">${esc(i.endpoints.chirpstack)}?event=up</dd><dt>Sigfox</dt><dd class="mono">${esc(i.endpoints.sigfox)}</dd></dl>
+        <p class="muted" style="font-size:13px">Champs décodés reconnus : <code>core_temp</code>, <code>temperature1</code>, <code>TempC1</code>… Pour un autre nom : <code>?core=MonChamp&amp;ambient=AutreChamp</code>.</p></section>
+      <section class="card card-b stack" style="grid-column:1/-1;gap:10px"><h2>Exemple</h2><pre class="code">${esc(ex)}</pre>
+        <p class="muted" style="font-size:13px">Les sondes Modbus TCP sont interrogées directement par le serveur (configuration dans la fiche de la sonde).</p></section></div>`;
+    $$('[data-copy]', el).forEach((b) => b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText($(b.dataset.copy).value); toast('Copié', 'ok'); } catch (e) { $(b.dataset.copy).select(); }
+    }));
+    const r = $('#rotate');
+    if (r) r.addEventListener('click', () => confirmBox('Renouveler le jeton', 'Les serveurs LoRaWAN, Sigfox et scripts devront utiliser le nouveau jeton immédiatement.', async () => {
+      await api.post('/integration/rotate-token');
+      toast('Nouveau jeton généré', 'ok');
+      reload();
+    }, 'Renouveler'));
+  }
+
+  async function tabAudit(el) {
+    const rows = await api.get('/audit?limit=400');
+    el.innerHTML = `<div class="card"><div class="table-wrap"><table class="t"><thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Détail</th></tr></thead><tbody>
+      ${rows.map((r) => `<tr><td style="white-space:nowrap">${fmtDT(r.at)}</td><td>${esc(r.user_name || 'Système')}</td><td><code>${esc(r.action)}</code></td><td>${esc(r.detail)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Journal vide.</td></tr>'}
+      </tbody></table></div></div><p class="muted" style="margin-top:10px;font-size:13px">Journal en ajout seul : la base refuse toute modification ou suppression de ses entrées.</p>`;
+  }
+
+  async function tabAccount(el) {
+    const u = state.user;
+    el.innerHTML = `<section class="card" style="max-width:560px"><form class="card-b form" id="f">
+      <div class="row"><span class="avatar" style="width:44px;height:44px">${esc(initials(u.display_name))}</span><div><b>${esc(u.display_name)}</b><div class="muted">${esc(u.username)}</div></div></div>
+      ${field('Mot de passe actuel', '<input name="current" type="password" required autocomplete="current-password">')}
+      ${field('Nouveau mot de passe', '<input name="new" type="password" required minlength="10" autocomplete="new-password">', '10 caractères minimum')}
+      <div><button class="btn primary">${icon('key', 'sm')} Changer le mot de passe</button></div></form></section>`;
+    $('#f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await api.put('/auth/password', formData(e.target));
+        toast('Mot de passe modifié', 'ok');
+        e.target.reset();
+      } catch (err) { fail(err); }
+    });
+  }
+
+  // ═════════════════════════════ Démarrage ═════════════════════════════
+  async function boot() {
+    const [site, rules, schemes] = await Promise.all([api.get('/site'), api.get('/rules'), api.get('/hygiene-schemes')]);
+    state.site = site;
+    state.rules = rules;
+    state.schemes = schemes;
+    state.shellReady = false;
+    await route();
+    if (!state.badgeTimer) state.badgeTimer = setInterval(() => state.user && updateAlertBadge(), 30000);
+  }
+
+  async function start() {
+    let theme = 'light';
+    try { theme = localStorage.getItem('cp-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) { /* défaut */ }
+    setTheme(theme);
+    window.addEventListener('hashchange', route);
+    try {
+      const me = await api.get('/auth/me');
+      state.user = me.user;
+      await boot();
+    } catch (e) {
+      if (!state.user) renderLogin();
+    }
+  }
+
+  start();
+})();
+
+</script>
+</body>
+</html>
