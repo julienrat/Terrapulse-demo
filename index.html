@@ -1402,6 +1402,23 @@ pre.code { background: var(--surface-2); border: 1px solid var(--border); border
     } catch (e) { /* silencieux */ }
   }
 
+  // Détection des nouvelles sondes (ex. première trame reçue d'un broker MQTT) : notification + rafraîchissement.
+  async function watchProbes() {
+    try {
+      const list = await api.get('/probes');
+      const ids = new Set(list.map((p) => p.id));
+      if (state.knownProbes) {
+        const fresh = list.filter((p) => !state.knownProbes.has(p.id));
+        if (fresh.length) {
+          toast(fresh.length === 1 ? `Nouvelle sonde détectée : ${fresh[0].label || fresh[0].hw_id}` : `${fresh.length} nouvelles sondes détectées`, 'ok');
+          const path = location.hash.replace(/^#/, '') || '/';
+          if ((path === '/' || path.startsWith('/sondes')) && !$('#modal').open) route();
+        }
+      }
+      state.knownProbes = ids;
+    } catch (e) { /* silencieux */ }
+  }
+
   // ═════════════════════════════ Connexion ═════════════════════════════
   function renderLogin() {
     if (state.cleanup) { state.cleanup(); state.cleanup = null; }
@@ -2471,7 +2488,8 @@ pre.code { background: var(--surface-2); border: 1px solid var(--border); border
     state.schemes = schemes;
     state.shellReady = false;
     await route();
-    if (!state.badgeTimer) state.badgeTimer = setInterval(() => state.user && updateAlertBadge(), 30000);
+    watchProbes();
+    if (!state.badgeTimer) state.badgeTimer = setInterval(() => { if (state.user) { updateAlertBadge(); watchProbes(); } }, 20000);
   }
 
   async function start() {
