@@ -403,6 +403,10 @@ pre.code { background: var(--surface-2); border: 1px solid var(--border); border
 .sidebar-foot .signature { text-align: left; color: #B9CFAE; order: 2; padding-top: 2px; }
 .login-form .signature { color: var(--muted, #6b7566); }
 
+/* Réception MQTT */
+.mqtt-recent { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; max-height: 220px; overflow: auto; }
+.mqtt-recent li { overflow-wrap: anywhere; }
+
 </style>
 </head>
 <body>
@@ -578,7 +582,7 @@ pre.code { background: var(--surface-2); border: 1px solid var(--border); border
       const g = groups.get(key) || { probe_id: m.probe_id, t: Math.floor(m.t / bucket) * bucket, c: [], a: [] };
       g.c.push(m.core); g.a.push(m.amb); groups.set(key, g);
     }
-    const avg = (xs) => (xs.length ? Math.round((xs.reduce((x, y) => x + y, 0) / xs.length) * 100) / 100 : null);
+    const avg = (all) => { const xs = all.filter((x) => x != null); return xs.length ? Math.round((xs.reduce((x, y) => x + y, 0) / xs.length) * 100) / 100 : null; };
     const byProbe = new Map();
     [...groups.values()].sort((a, b) => a.probe_id - b.probe_id || a.t - b.t).forEach((g) => {
       if (!byProbe.has(g.probe_id)) byProbe.set(g.probe_id, []);
@@ -587,6 +591,200 @@ pre.code { background: var(--surface-2); border: 1px solid var(--border); border
     return { from, to, bucket_s: bucket, series: [...byProbe.entries()].map(([pid, points]) => { const p = db.probes.find((x) => x.id === pid); return { probe_id: pid, label: p.label || p.hw_id, points }; }) };
   };
   const audit = (action, entity, entity_id, detail) => db.audit.unshift({ id: id(), at: now(), user_id: 1, action, entity, entity_id, detail, user_name: user().display_name });
+
+  // ───────── Connecteur MQTT sur WebSocket (démonstration) ─────────
+  // Un navigateur ne peut pas ouvrir de connexion TCP (mqtt://, port 1883) : seul MQTT sur WebSocket
+  // (wss://) est possible. Client MQTT 3.1.1 minimal, sans dépendance. Réglages gardés dans ce navigateur.
+  const MQTT_KEY = 'terrapulse-demo-mqtt';
+  const MASK = '••••••••';
+  const mqtt = {
+    settings: { enabled: false, url: '', username: '', password: '', topic: 'sigfox/#', battery_empty_v: 2.5, battery_full_v: 3.3 },
+    status: { state: 'disabled', detail: '', since: now(), messages: 0, last_message_at: null, recent: [] },
+    client: null,
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(MQTT_KEY) || 'null');
+    if (saved && typeof saved === 'object') Object.assign(mqtt.settings, saved);
+  } catch (e) { /* stockage local indisponible */ }
+
+  const setMqtt = (state, detail = '') => {
+    if (mqtt.status.state !== state) mqtt.status.since = now();
+    mqtt.status.state = state;
+    mqtt.status.detail = detail;
+  };
+  const recordMqtt = (topic, outcome) => {
+    const s = mqtt.status;
+    s.messages += 1;
+    s.last_message_at = now();
+    s.recent.unshift({ at: now(), topic: String(topic).slice(0, 200), outcome });
+    s.recent.length = Math.min(s.recent.length, 12);
+  };
+  const notifyUi = () => window.dispatchEvent(new Event('terrapulse:data'));
+  const mqttView = () => ({ settings: { ...mqtt.settings, password: mqtt.settings.password ? MASK : '' }, password_set: !!mqtt.settings.password, status: mqtt.status, transport: 'websocket' });
+
+  const parseMqttTopic = (topic) => {
+    const parts = topic.replace(/^\/+|\/+$/g, '').split('/');
+    const leaf = parts.pop();
+    if (!['etat', 'temperature', 'piles', 'disponibilite'].includes(leaf)) return null;
+    const dev = (parts.pop() || '').trim();
+    return dev ? { dev, leaf } : null;
+  };
+  const batteryPct = (v, empty, full) => (Number.isFinite(v) && v > 0 && full > empty ? Math.round(Math.min(100, Math.max(0, ((v - empty) / (full - empty)) * 100))) : null);
+
+  const ensureProbe = (hw) => {
+    let p = db.probes.find((x) => x.hw_id.toLowerCase() === hw.toLowerCase());
+    if (p) return p;
+    p = { id: id(), hw_id: hw, label: '', protocol: 'sigfox', model: 'Sonde reçue par MQTT', dual_sensor: false, probe_length_cm: null, modbus_config: null,
+      battery: null, rssi: null, last_seen_at: null, last_core_temp: null, last_ambient_temp: null, active: true,
+      notes: 'Créée automatiquement à la réception de son premier message MQTT.', created_at: now() };
+    db.probes.push(p);
+    db.audit.unshift({ id: id(), at: now(), user_id: null, action: 'probe.auto_register', entity: 'probe', entity_id: p.id, detail: `Sonde ${hw} détectée (mqtt)`, user_name: null });
+    return p;
+  };
+
+  const onMqttMessage = (topic, text) => {
+    const tp = parseMqttTopic(topic);
+    if (!tp) return recordMqtt(topic, 'hors format (…/<ID>/etat attendu)');
+    ensureProbe(tp.dev);
+    notifyUi();
+    if (tp.leaf === 'disponibilite') return recordMqtt(topic, `disponibilité : ${text.slice(0, 30)}`);
+    if (tp.leaf !== 'etat') return recordMqtt(topic, 'ignoré (valeur reprise de « etat »)');
+    let v;
+    try { v = JSON.parse(text); } catch (e) { return recordMqtt(topic, 'JSON illisible'); }
+    const temp = v && v.temperature;
+    if (!v || v.sonde_debranchee === true || typeof temp !== 'number' || !Number.isFinite(temp)) return recordMqtt(topic, 'sans température (sonde débranchée ?)');
+    if (temp < -40 || temp > 120) return recordMqtt(topic, 'refusée : température hors plage');
+    const p = ensureProbe((typeof v.id === 'string' && v.id.trim()) || tp.dev);
+    let t = typeof v.ts === 'number' ? (v.ts > 1e11 ? v.ts / 1000 : v.ts) : Date.parse(v.horodatage) / 1000;
+    t = Number.isFinite(t) && t > 0 ? Math.floor(t) : now();
+    if (t > now() + 300) t = now();
+    if (db.measurements.some((x) => x.probe_id === p.id && x.t === t)) return recordMqtt(topic, 'déjà reçue');
+    const a = openAssign(p.id);
+    const core = Math.round(temp * 100) / 100;
+    db.measurements.push({ probe_id: p.id, heap_id: a && a.assigned_at <= t ? a.heap_id : null, t, core, amb: null });
+    if (!p.last_seen_at || t >= p.last_seen_at) {
+      p.last_seen_at = t;
+      p.last_core_temp = core;
+      const b = batteryPct(v.piles_v, Number(mqtt.settings.battery_empty_v), Number(mqtt.settings.battery_full_v));
+      if (b != null) p.battery = b;
+    }
+    recordMqtt(topic, 'mesure enregistrée');
+    notifyUi();
+  };
+
+  function mqttConnect({ url, username, password, topic }, onMessage) {
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+    const str = (s) => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+    const varLen = (n) => { const out = []; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; out.push(d); } while (n > 0); return out; };
+    const pkt = (h, body) => new Uint8Array([h, ...varLen(body.length), ...body]);
+    const clientId = `terrapulse-demo-${Math.random().toString(16).slice(2, 10)}`;
+    const REFUSED = { 1: 'version du protocole refusée', 2: 'identifiant de client refusé', 3: 'broker indisponible', 4: 'identifiant ou mot de passe refusé par le broker', 5: 'connexion non autorisée par le broker' };
+    let ws = null, buf = new Uint8Array(0), ping = null, retry = null, stopped = false, fatal = null, nextId = 1;
+    const send = (bytes) => { if (ws && ws.readyState === 1) ws.send(bytes); };
+
+    const handle = (p, hdr) => {
+      const type = p[0] >> 4;
+      if (type === 2) { // CONNACK
+        const rc = p[hdr + 1];
+        if (rc !== 0) { fatal = REFUSED[rc] || `connexion refusée (code ${rc})`; setMqtt('error', `${fatal} — nouvel essai dans 30 s`); ws.close(); return; }
+        fatal = null;
+        setMqtt('connected', `abonné à « ${topic} »`);
+        const pid = nextId++;
+        send(pkt(0x82, [pid >> 8, pid & 255, ...str(topic), 1]));
+        clearInterval(ping);
+        ping = setInterval(() => send(new Uint8Array([0xc0, 0])), 30000);
+      } else if (type === 9) { // SUBACK
+        if (p[p.length - 1] === 0x80) setMqtt('error', `abonnement à « ${topic} » refusé par le broker (droits d'accès ?)`);
+      } else if (type === 3) { // PUBLISH
+        const qos = (p[0] >> 1) & 3;
+        let i = hdr;
+        const tl = (p[i] << 8) | p[i + 1];
+        i += 2;
+        const t = dec.decode(p.subarray(i, i + tl));
+        i += tl;
+        if (qos > 0) { send(new Uint8Array([qos === 1 ? 0x40 : 0x50, 2, p[i], p[i + 1]])); i += 2; }
+        try { onMessage(t, dec.decode(p.subarray(i))); } catch (e) { recordMqtt(t, 'erreur de traitement'); }
+      } else if (type === 6) { // PUBREL (QoS 2)
+        send(new Uint8Array([0x70, 2, p[hdr], p[hdr + 1]]));
+      }
+    };
+    const onData = (chunk) => {
+      const merged = new Uint8Array(buf.length + chunk.length);
+      merged.set(buf);
+      merged.set(chunk, buf.length);
+      buf = merged;
+      for (;;) {
+        if (buf.length < 2) return;
+        let len = 0, mul = 1, i = 1, b;
+        do {
+          if (i >= buf.length) return;
+          b = buf[i++];
+          len += (b & 127) * mul;
+          mul *= 128;
+        } while (b & 128 && i < 5);
+        if (buf.length < i + len) return;
+        handle(buf.subarray(0, i + len), i);
+        buf = buf.slice(i + len);
+      }
+    };
+    const open = () => {
+      if (stopped) return;
+      setMqtt('connecting', url);
+      try { ws = new WebSocket(url, ['mqtt']); } catch (e) { setMqtt('error', `adresse refusée par le navigateur : ${e.message}`); return; }
+      ws.binaryType = 'arraybuffer';
+      let opened = false;
+      ws.onopen = () => {
+        opened = true;
+        let flags = 0x02; // session propre
+        const payload = [...str(clientId)];
+        if (username) {
+          flags |= 0x80;
+          payload.push(...str(username));
+          if (password) { flags |= 0x40; payload.push(...str(password)); }
+        }
+        send(pkt(0x10, [...str('MQTT'), 4, flags, 0, 60, ...payload]));
+      };
+      ws.onmessage = (ev) => onData(new Uint8Array(ev.data));
+      ws.onerror = () => {};
+      ws.onclose = (ev) => {
+        clearInterval(ping);
+        buf = new Uint8Array(0);
+        if (stopped) return;
+        if (!fatal) {
+          setMqtt('error', opened
+            ? `connexion fermée par le broker (code ${ev.code}) — nouvel essai dans 5 s`
+            : 'broker injoignable en WebSocket (adresse, port, chemin ou certificat ?) — nouvel essai dans 5 s');
+        }
+        retry = setTimeout(open, fatal ? 30000 : 5000);
+      };
+    };
+    open();
+    return {
+      stop() {
+        stopped = true;
+        clearTimeout(retry);
+        clearInterval(ping);
+        try { send(new Uint8Array([0xe0, 0])); if (ws) ws.close(); } catch (e) { /* déjà fermé */ }
+      },
+    };
+  }
+
+  const wsUrlProblem = (url) => {
+    if (/^(mqtts?|tcp|ssl|tls):\/\//i.test(url)) return 'Un navigateur ne peut pas ouvrir de connexion MQTT directe (mqtt://, port 1883). Indiquez l’adresse WebSocket du broker, par exemple wss://mqtt.exemple.fr (Mosquitto de YunoHost : wss://votre-domaine).';
+    if (!/^wss?:\/\//i.test(url)) return 'Adresse attendue : wss://hôte[:port][/chemin]';
+    if (location.protocol === 'https:' && /^ws:/i.test(url)) return 'Cette page est servie en HTTPS : le navigateur refuse ws://. Utilisez wss:// (WebSocket chiffré).';
+    try { new URL(url); } catch (e) { return 'Adresse WebSocket invalide'; }
+    return null;
+  };
+  const startMqtt = () => {
+    if (mqtt.client) { mqtt.client.stop(); mqtt.client = null; }
+    const s = mqtt.settings;
+    if (!s.enabled || !s.url) return setMqtt('disabled');
+    const problem = wsUrlProblem(s.url);
+    if (problem) return setMqtt('error', problem);
+    mqtt.client = mqttConnect(s, onMqttMessage);
+  };
 
   // ───────── Routes ─────────
   const routes = [
@@ -730,8 +928,25 @@ pre.code { background: var(--surface-2); border: 1px solid var(--border); border
     ['GET', /^\/audit$/, () => db.audit],
     ['GET', /^\/integration$/, () => ({ ingest_token: db.token, token_from_env: false, auto_register_probes: true,
       endpoints: { generic: `${db.site.public_url}/api/v1/telemetry`, ttn: `${db.site.public_url}/api/v1/ingest/ttn`, chirpstack: `${db.site.public_url}/api/v1/ingest/chirpstack`, sigfox: `${db.site.public_url}/api/v1/ingest/sigfox` } })],
+    ['GET', /^\/mqtt$/, () => mqttView()],
+    ['PUT', /^\/mqtt$/, (mm, b) => {
+      const s = { ...mqtt.settings, ...b };
+      if (b.password === MASK) s.password = mqtt.settings.password;
+      s.url = String(s.url || '').trim();
+      s.username = String(s.username || '').trim();
+      s.topic = String(s.topic || '').trim() || 'sigfox/#';
+      if (s.enabled) { const problem = wsUrlProblem(s.url); if (problem) err(problem); }
+      if (!(Number(s.battery_full_v) > Number(s.battery_empty_v))) err('Tensions de pile incohérentes : « pleine » doit dépasser « vide »');
+      mqtt.settings = s;
+      try { localStorage.setItem(MQTT_KEY, JSON.stringify(s)); } catch (e) { /* stockage local indisponible */ }
+      audit('integration.mqtt', 'settings', null, `Réception MQTT ${s.enabled ? 'activée' : 'désactivée'} (${s.url})`);
+      startMqtt();
+      return mqttView();
+    }],
     ['POST', /^\/integration\/rotate-token$/, () => { db.token = [...Array(64)].map(() => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''); return { ingest_token: db.token }; }],
   ];
+
+  if (mqtt.settings.enabled) setTimeout(startMqtt, 0);
 
   window.TerraPulseMock = (method, fullPath, body) => new Promise((resolve, reject) => {
     setTimeout(() => {
@@ -2429,12 +2644,70 @@ pre.code { background: var(--surface-2); border: 1px solid var(--border); border
     $$('[data-edit]', el).forEach((b) => b.addEventListener('click', () => form(users.find((u) => u.id === Number(b.dataset.edit)))));
   }
 
+  // ───── Réception MQTT (Mosquitto) ─────
+  const MQTT_STATE = {
+    connected: ['green', 'Connecté'], connecting: ['amber', 'Connexion…'], error: ['red', 'Erreur'], disabled: ['', 'Désactivé'],
+  };
+  function mqttStatusHtml(m) {
+    const s = m.status || {};
+    const [cls, label] = MQTT_STATE[s.state] || ['', s.state || '—'];
+    const recent = (s.recent || []).map((r) => `<li><span class="mono">${esc(r.topic)}</span><span class="muted"> — ${esc(r.outcome)} · ${ago(r.at)}</span></li>`).join('');
+    return `<div class="row" style="flex-wrap:wrap"><span class="badge ${cls}">${s.state === 'connected' ? '<span class="dot"></span>' : ''}${label}</span>
+        <span class="muted" style="font-size:13px">${esc(s.detail || '')}</span></div>
+      <p class="muted" style="font-size:13px;margin:0">${s.messages ? `${s.messages} message(s) reçu(s), dernier ${ago(s.last_message_at)}` : s.state === 'connected' ? 'Aucun message reçu pour l’instant : les sondes émettent en général toutes les 15 min.' : ''}</p>
+      ${recent ? `<details ${s.state === 'connected' ? 'open' : ''}><summary class="muted" style="font-size:13px;cursor:pointer">Derniers sujets reçus</summary><ul class="mqtt-recent">${recent}</ul></details>` : ''}`;
+  }
+
+  function mqttSection(m) {
+    const s = m.settings || {};
+    const browser = m.transport === 'websocket';
+    const urlHint = browser
+      ? 'Démonstration : le navigateur ne parle MQTT que par <b>WebSocket chiffré</b>, <code>wss://hôte[:port][/chemin]</code> (Mosquitto de YunoHost : <code>wss://votre-domaine</code>). Le port 1883 n’est pas joignable depuis une page web.'
+      : '<code>mqtt://hôte:1883</code>, <code>mqtts://hôte:8883</code> ou WebSocket <code>wss://hôte/</code> (Mosquitto de YunoHost derrière nginx).';
+    return `<section class="card card-b stack" style="grid-column:1/-1;gap:14px" id="mqtt">
+      <div class="row"><h2 style="margin:0">${icon('signal')} Réception MQTT (Mosquitto)</h2><span class="spacer"></span><div id="mqtt-status-badge"></div></div>
+      <form class="form" id="mqtt-form" autocomplete="off">
+        <label class="check"><input type="checkbox" name="enabled" ${s.enabled ? 'checked' : ''}> Écouter ce broker et créer les sondes à leur premier message</label>
+        <div class="form-grid">
+          ${field('Adresse du broker', `<input name="url" value="${esc(s.url || '')}" placeholder="${browser ? 'wss://mqtt.exemple.fr' : 'mqtt://mqtt.exemple.fr:1883'}" spellcheck="false" autocapitalize="none">`, urlHint, 'full')}
+          ${field('Identifiant', `<input name="username" value="${esc(s.username || '')}" autocomplete="off" autocapitalize="none" spellcheck="false">`)}
+          ${field('Mot de passe', `<input name="password" type="password" value="${esc(s.password || '')}" autocomplete="new-password">`, m.password_set ? 'Laissez tel quel pour conserver le mot de passe enregistré.' : '')}
+          ${field('Sujet d’abonnement', `<input name="topic" value="${esc(s.topic || 'sigfox/#')}" spellcheck="false" autocapitalize="none">`, 'Les messages <code>…/&lt;ID&gt;/etat</code> (JSON) donnent la température ; <code>#</code> = tous les sous-sujets.', 'full')}
+          ${field('Pile vide (V)', `<input name="battery_empty_v" type="number" step="0.01" min="0" value="${esc(s.battery_empty_v ?? 2.5)}">`, 'Tension affichée 0 %')}
+          ${field('Pile pleine (V)', `<input name="battery_full_v" type="number" step="0.01" min="0" value="${esc(s.battery_full_v ?? 3.3)}">`, 'Tension affichée 100 %')}
+        </div>
+        ${browser ? '<p class="muted" style="font-size:13px;margin:0">Ces réglages restent dans <b>votre navigateur</b> : rien n’est publié ni envoyé ailleurs qu’à votre broker. Les mesures reçues s’ajoutent aux données simulées tant que la page est ouverte.</p>' : ''}
+        <div><button class="btn primary">${icon('check', 'sm')} Enregistrer et se connecter</button></div>
+      </form>
+      <div id="mqtt-status" class="stack" style="gap:8px">${mqttStatusHtml(m)}</div></section>`;
+  }
+
+  function bindMqtt(el) {
+    const form = $('#mqtt-form', el);
+    if (!form) return;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('button', form);
+      btn.disabled = true;
+      try {
+        const m = await api.put('/mqtt', formData(form));
+        $('#mqtt-status', el).innerHTML = mqttStatusHtml(m);
+        toast(m.settings.enabled ? 'Réglages MQTT enregistrés : connexion en cours' : 'Réception MQTT désactivée', 'ok');
+      } catch (err) { fail(err); } finally { btn.disabled = false; }
+    });
+    const timer = setInterval(async () => {
+      if (!el.isConnected || !$('#mqtt-status', el)) return clearInterval(timer);
+      try { $('#mqtt-status', el).innerHTML = mqttStatusHtml(await api.get('/mqtt')); } catch (e) { /* silencieux */ }
+    }, 3000);
+  }
+
   async function tabIntegration(el, reload) {
-    const i = await api.get('/integration');
+    const [i, m] = await Promise.all([api.get('/integration'), api.get('/mqtt').catch(() => null)]);
     const ex = `curl -X POST ${i.endpoints.generic} \\
   -H "X-Api-Key: ${i.ingest_token}" -H "Content-Type: application/json" \\
   -d '{"probe":"70B3D57ED0001234","core_temp":62.4,"ambient_temp":11.8,"battery":87}'`;
     el.innerHTML = `<div class="grid cols-2">
+      ${m ? mqttSection(m) : ''}
       <section class="card card-b stack" style="gap:12px"><h2>${icon('key')} Jeton d'ingestion</h2>
         <div class="copy-field"><input readonly value="${esc(i.ingest_token)}" id="tok"><button class="btn icon" data-copy="#tok" title="Copier">${icon('copy', 'sm')}</button></div>
         <p class="muted" style="font-size:13px">À transmettre dans l'en-tête <code>X-Api-Key</code>, en <code>Authorization: Bearer</code> ou en paramètre <code>?token=</code>.${i.auto_register_probes ? ' Les sondes inconnues sont enregistrées automatiquement à leur première trame.' : ''}</p>
@@ -2448,6 +2721,7 @@ pre.code { background: var(--surface-2); border: 1px solid var(--border); border
     $$('[data-copy]', el).forEach((b) => b.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText($(b.dataset.copy).value); toast('Copié', 'ok'); } catch (e) { $(b.dataset.copy).select(); }
     }));
+    bindMqtt(el);
     const r = $('#rotate');
     if (r) r.addEventListener('click', () => confirmBox('Renouveler le jeton', 'Les serveurs LoRaWAN, Sigfox et scripts devront utiliser le nouveau jeton immédiatement.', async () => {
       await api.post('/integration/rotate-token');
@@ -2489,6 +2763,14 @@ pre.code { background: var(--surface-2); border: 1px solid var(--border); border
     state.shellReady = false;
     await route();
     watchProbes();
+    if (!state.dataListener) {
+      state.dataListener = true;
+      let pending = null;
+      window.addEventListener('terrapulse:data', () => {
+        if (pending || !state.user) return;
+        pending = setTimeout(() => { pending = null; watchProbes(); }, 800);
+      });
+    }
     if (!state.badgeTimer) state.badgeTimer = setInterval(() => { if (state.user) { updateAlertBadge(); watchProbes(); } }, 20000);
   }
 
