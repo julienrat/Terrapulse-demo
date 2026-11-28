@@ -754,7 +754,7 @@ pre.code { background: var(--surface-2); border: 1px solid var(--border); border
         if (!fatal) {
           setMqtt('error', opened
             ? `connexion fermée par le broker (code ${ev.code}) — nouvel essai dans 5 s`
-            : 'broker injoignable en WebSocket (adresse, port, chemin ou certificat ?) — nouvel essai dans 5 s');
+            : 'broker injoignable en WebSocket : adresse, port ou chemin erroné, certificat, ou portail de connexion devant le broker (YunoHost : l’app doit être accessible aux visiteurs) — nouvel essai dans 5 s');
         }
         retry = setTimeout(open, fatal ? 30000 : 5000);
       };
